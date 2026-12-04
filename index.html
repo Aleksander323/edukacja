@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stochastyka — Interaktywny Przewodnik po Rachunku Prawdopodobieństwa</title>
     <meta name="description" content="Nowoczesna strona edukacyjna o rachunku prawdopodobieństwa z animacjami, symulacjami Monte Carlo, Deską Galtona, Twierdzeniem Bayesa i eksploratorem rozkładów.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
         :root {
             --bg: #0b1120;
@@ -129,11 +132,15 @@
             color: #ffffff;
             display: grid;
             place-items: center;
-            font-family: Georgia, "Times New Roman", serif;
-            font-style: italic;
             font-size: 1.15rem;
             font-weight: 700;
+            line-height: 1;
             box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .brand-logo .katex {
+            font-size: 1.2rem;
+            color: #ffffff;
         }
 
         .nav-links {
@@ -375,7 +382,8 @@
 
         .hero-card {
             justify-self: end;
-            max-width: 340px;
+            max-width: 370px;
+            width: 100%;
             padding: 20px;
             border-radius: var(--radius);
             background: var(--surface);
@@ -403,34 +411,22 @@
             border-radius: 10px;
             background: rgba(15, 23, 42, 0.55);
             border: 1px solid var(--border);
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 1.04rem;
             text-align: center;
             color: var(--text);
             overflow-x: auto;
+            overflow-y: hidden;
         }
 
         [data-theme="light"] .formula-box {
             background: #f1f5f9;
         }
 
-        .frac {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            vertical-align: middle;
-            margin: 0 4px;
-            line-height: 1.15;
-            font-size: 0.9em;
+        .formula-box .katex-display {
+            margin: 0.25em 0;
         }
 
-        .frac .num {
-            border-bottom: 1px solid currentColor;
-            padding: 0 4px 2px;
-        }
-
-        .frac .den {
-            padding: 2px 4px 0;
+        .formula-box.compact .katex {
+            font-size: 0.94em;
         }
 
         /* Sekcje główne */
@@ -492,11 +488,17 @@
             padding: 24px;
             box-shadow: var(--shadow);
             transition: transform 0.25s ease, border-color 0.25s ease;
+            display: flex;
+            flex-direction: column;
         }
 
         .card:hover {
             transform: translateY(-4px);
             border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .card .formula-box {
+            margin-top: auto;
         }
 
         .card-icon {
@@ -717,6 +719,11 @@
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.04em;
+        }
+
+        .stat-box .lbl .katex {
+            text-transform: none;
+            font-size: 1.08em;
         }
 
         .stat-box .val {
@@ -968,7 +975,6 @@
             .hero-card {
                 justify-self: start;
                 max-width: 100%;
-                width: 100%;
             }
 
             .lab-grid {
@@ -1062,7 +1068,7 @@
     <header class="navbar">
         <div class="nav-inner">
             <a href="#start" class="brand">
-                <span class="brand-logo">P</span>
+                <span class="brand-logo">$\mathbb{P}$</span>
                 <span>Stochastyka</span>
             </a>
 
@@ -1119,12 +1125,10 @@
             <aside class="hero-card">
                 <h3>Co dzieje się w tle?</h3>
                 <p>
-                    Animacja w banerze generuje na bieżąco trajektorie błądzenia losowego (przybliżenie ruchu Browna). Po prawej stronie punkty końcowe układają się w krzywą Gaussa.
+                    Animacja w banerze generuje na bieżąco trajektorie błądzenia losowego (przybliżenie ruchu Browna). Po prawej stronie punkty końcowe układają się w krzywą gęstości rozkładu $\mathcal{N}(\mu, \sigma^2)$.
                 </p>
-                <div class="formula-box">
-                    <i>f</i>(<i>x</i>) =
-                    <span class="frac"><span class="num">1</span><span class="den">&sigma;&radic;(2&pi;)</span></span>
-                    exp(&minus;<span class="frac"><span class="num">(<i>x</i> &minus; &mu;)<sup>2</sup></span><span class="den">2&sigma;<sup>2</sup></span></span>)
+                <div class="formula-box compact">
+                    $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
                 </div>
             </aside>
         </div>
@@ -1138,7 +1142,7 @@
                     <span class="section-tag">01 · Fundamenty teorii</span>
                     <h2>Aksjomaty Kołmogorowa</h2>
                     <p>
-                        Nowoczesny rachunek prawdopodobieństwa opiera się na przestrzeni probabilistycznej (&Omega;, &Fscr;, <i>P</i>), gdzie miara prawdopodobieństwa <i>P</i> spełnia trzy proste, lecz potężne aksjomaty.
+                        Nowoczesny rachunek prawdopodobieństwa opiera się na przestrzeni probabilistycznej $(\Omega, \mathcal{F}, \mathbb{P})$, gdzie miara prawdopodobieństwa $\mathbb{P}$ spełnia trzy proste, lecz potężne aksjomaty.
                     </p>
                 </div>
 
@@ -1147,27 +1151,33 @@
                         <div class="card-icon">I</div>
                         <h3>Nieujemność</h3>
                         <p>
-                            Prawdopodobieństwo każdego zdarzenia mierzalnego <i>A</i> &isin; &Fscr; jest liczbą rzeczywistą nieujemną (i nie przekracza 1).
+                            Prawdopodobieństwo każdego zdarzenia mierzalnego $A \in \mathcal{F}$ jest liczbą rzeczywistą nieujemną (i nie przekracza $1$).
                         </p>
-                        <div class="formula-box">0 &le; <i>P</i>(<i>A</i>) &le; 1</div>
+                        <div class="formula-box">
+                            $$0 \le \mathbb{P}(A) \le 1$$
+                        </div>
                     </article>
 
                     <article class="card reveal">
                         <div class="card-icon">II</div>
                         <h3>Unormowanie</h3>
                         <p>
-                            Zdarzenie pewne &Omega; obejmuje wszystkie możliwe wyniki doświadczenia losowego, więc jego prawdopodobieństwo wynosi dokładnie 1.
+                            Zdarzenie pewne $\Omega$ obejmuje wszystkie możliwe wyniki doświadczenia losowego, więc jego prawdopodobieństwo wynosi dokładnie $1$.
                         </p>
-                        <div class="formula-box"><i>P</i>(&Omega;) = 1, &nbsp; <i>P</i>(&empty;) = 0</div>
+                        <div class="formula-box">
+                            $$\mathbb{P}(\Omega) = 1, \quad \mathbb{P}(\varnothing) = 0$$
+                        </div>
                     </article>
 
                     <article class="card reveal">
                         <div class="card-icon">III</div>
                         <h3>Przeliczalna addytywność</h3>
                         <p>
-                            Dla parami rozłącznych zdarzeń <i>A</i><sub>1</sub>, <i>A</i><sub>2</sub>, &hellip; prawdopodobieństwo ich sumy jest równe sumie ich prawdopodobieństw.
+                            Dla parami rozłącznych zdarzeń $A_1, A_2, \dots \in \mathcal{F}$ prawdopodobieństwo ich sumy jest równe sumie ich prawdopodobieństw.
                         </p>
-                        <div class="formula-box"><i>P</i>(&bigcup;<sub><i>i</i>=1</sub><sup>&infin;</sup> <i>A<sub>i</sub></i>) = &sum;<sub><i>i</i>=1</sub><sup>&infin;</sup> <i>P</i>(<i>A<sub>i</sub></i>)</div>
+                        <div class="formula-box">
+                            $$\mathbb{P}\!\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} \mathbb{P}(A_i)$$
+                        </div>
                     </article>
                 </div>
             </div>
@@ -1180,7 +1190,7 @@
                     <span class="section-tag">02 · Zmienne losowe</span>
                     <h2>Interaktywny eksplorator rozkładów</h2>
                     <p>
-                        Wybierz rozkład dyskretny lub ciągły, reguluj jego parametry suwakami oraz zaznacz przedział [<i>a</i>, <i>b</i>], aby obliczyć dokładne prawdopodobieństwo <i>P</i>(<i>a</i> &le; <i>X</i> &le; <i>b</i>).
+                        Wybierz rozkład dyskretny lub ciągły, reguluj jego parametry suwakami oraz zaznacz przedział $[a, b]$, aby obliczyć dokładne prawdopodobieństwo $\mathbb{P}(a \le X \le b)$.
                     </p>
                 </div>
 
@@ -1203,7 +1213,7 @@
                         <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px;">
                             <div class="slider-group">
                                 <div class="slider-head">
-                                    <label for="boundA">Dolna granica przedziału <i>a</i></label>
+                                    <label for="boundA">Dolna granica przedziału $a$</label>
                                     <span class="slider-val" id="boundAVal">-1.0</span>
                                 </div>
                                 <input type="range" id="boundA" min="-8" max="8" step="0.1" value="-1">
@@ -1211,7 +1221,7 @@
 
                             <div class="slider-group">
                                 <div class="slider-head">
-                                    <label for="boundB">Górna granica przedziału <i>b</i></label>
+                                    <label for="boundB">Górna granica przedziału $b$</label>
                                     <span class="slider-val" id="boundBVal">1.0</span>
                                 </div>
                                 <input type="range" id="boundB" min="-8" max="8" step="0.1" value="1">
@@ -1228,19 +1238,19 @@
 
                         <div class="stats-row">
                             <div class="stat-box">
-                                <div class="lbl">P(a &le; X &le; b)</div>
+                                <div class="lbl">$\mathbb{P}(a \le X \le b)$</div>
                                 <div class="val" id="distProb" style="color: var(--accent);">68.27%</div>
                             </div>
                             <div class="stat-box">
-                                <div class="lbl">Wartość oczekiwana E[X]</div>
+                                <div class="lbl">Wartość oczekiwana $\mathbb{E}[X]$</div>
                                 <div class="val" id="distMean">0.00</div>
                             </div>
                             <div class="stat-box">
-                                <div class="lbl">Wariancja Var(X)</div>
+                                <div class="lbl">Wariancja $\operatorname{Var}(X)$</div>
                                 <div class="val" id="distVar">1.00</div>
                             </div>
                             <div class="stat-box">
-                                <div class="lbl">Odchylenie &sigma;</div>
+                                <div class="lbl">Odchylenie $\sigma$</div>
                                 <div class="val" id="distStd">1.00</div>
                             </div>
                         </div>
@@ -1256,7 +1266,7 @@
                     <span class="section-tag">03 · Centralne Twierdzenie Graniczne</span>
                     <h2>Animowana Deska Galtona</h2>
                     <p>
-                        Każda kulka na kolejnym rzędzie kołków odbija się w prawo z prawdopodobieństwem <i>p</i> lub w lewo z prawdopodobieństwem 1 &minus; <i>p</i>. Suma niezależnych kroków tworzy rozkład dwumianowy, który wraz ze wzrostem liczby rzędów zbiega do rozkładu normalnego.
+                        Każda kulka na kolejnym rzędzie kołków odbija się w prawo z prawdopodobieństwem $p$ lub w lewo z prawdopodobieństwem $1 - p$. Suma niezależnych kroków tworzy rozkład $\mathrm{Bin}(n, p)$, który wraz ze wzrostem $n$ zbiega do rozkładu normalnego.
                     </p>
                 </div>
 
@@ -1264,7 +1274,7 @@
                     <div class="controls-panel">
                         <div class="slider-group">
                             <div class="slider-head">
-                                <label for="galtonRows">Liczba rzędów kołków (<i>n</i>)</label>
+                                <label for="galtonRows">Liczba rzędów kołków ($n$)</label>
                                 <span class="slider-val" id="galtonRowsVal">12</span>
                             </div>
                             <input type="range" id="galtonRows" min="6" max="16" step="1" value="12">
@@ -1272,7 +1282,7 @@
 
                         <div class="slider-group">
                             <div class="slider-head">
-                                <label for="galtonP">Prawdopodobieństwo w prawo (<i>p</i>)</label>
+                                <label for="galtonP">Prawdopodobieństwo w prawo ($p$)</label>
                                 <span class="slider-val" id="galtonPVal">0.50</span>
                             </div>
                             <input type="range" id="galtonP" min="0.15" max="0.85" step="0.05" value="0.50">
@@ -1293,7 +1303,7 @@
                             </label>
                             <label>
                                 <input type="checkbox" id="galtonShowBinom" checked>
-                                <span>Pokaż punkty teoretyczne Bin(<i>n</i>, <i>p</i>)</span>
+                                <span>Pokaż punkty teoretyczne $\mathrm{Bin}(n, p)$</span>
                             </label>
                         </div>
 
@@ -1311,7 +1321,7 @@
 
                         <div class="stats-row">
                             <div class="stat-box">
-                                <div class="lbl">Zebrane kulki (N)</div>
+                                <div class="lbl">Zebrane kulki ($N$)</div>
                                 <div class="val" id="galtonCount">0</div>
                             </div>
                             <div class="stat-box">
@@ -1335,7 +1345,7 @@
                     <span class="section-tag">04 · Prawdopodobieństwo warunkowe</span>
                     <h2>Twierdzenie Bayesa i paradoks testu</h2>
                     <p>
-                        Dlaczego test o 95% czułości i swoistości przy rzadkiej chorobie (1%) daje w większości fałszywe alarmy? Zmień suwaki, aby zobaczyć aktualizację prawdopodobieństwa na populacji 1000 osób.
+                        Dlaczego test o $95\%$ czułości i swoistości przy rzadkiej chorobie ($1\%$) daje w większości fałszywe alarmy? Zmień suwaki, aby zobaczyć aktualizację prawdopodobieństwa na populacji $1000$ osób.
                     </p>
                 </div>
 
@@ -1343,7 +1353,7 @@
                     <div class="controls-panel">
                         <div class="slider-group">
                             <div class="slider-head">
-                                <label for="bayesPrev">Częstość a priori <i>P</i>(<i>C</i>)</label>
+                                <label for="bayesPrev">Częstość a priori $\mathbb{P}(C)$</label>
                                 <span class="slider-val" id="bayesPrevVal">2.0%</span>
                             </div>
                             <input type="range" id="bayesPrev" min="0.2" max="50" step="0.2" value="2">
@@ -1351,7 +1361,7 @@
 
                         <div class="slider-group">
                             <div class="slider-head">
-                                <label for="bayesSens">Czułość testu <i>P</i>(+ | <i>C</i>)</label>
+                                <label for="bayesSens">Czułość testu $\mathbb{P}(+ \mid C)$</label>
                                 <span class="slider-val" id="bayesSensVal">95.0%</span>
                             </div>
                             <input type="range" id="bayesSens" min="50" max="99.5" step="0.5" value="95">
@@ -1359,7 +1369,7 @@
 
                         <div class="slider-group">
                             <div class="slider-head">
-                                <label for="bayesSpec">Swoistość testu <i>P</i>(&minus; | &not;<i>C</i>)</label>
+                                <label for="bayesSpec">Swoistość testu $\mathbb{P}(- \mid \neg C)$</label>
                                 <span class="slider-val" id="bayesSpecVal">92.0%</span>
                             </div>
                             <input type="range" id="bayesSpec" min="50" max="99.5" step="0.5" value="92">
@@ -1374,12 +1384,8 @@
                             </div>
                         </div>
 
-                        <div class="formula-box" style="margin-top: 16px; font-size: 0.92rem;">
-                            <i>P</i>(<i>C</i>|+) =
-                            <span class="frac">
-                                <span class="num"><i>P</i>(+|<i>C</i>)&middot;<i>P</i>(<i>C</i>)</span>
-                                <span class="den"><i>P</i>(+|<i>C</i>)&middot;<i>P</i>(<i>C</i>) + <i>P</i>(+|&not;<i>C</i>)&middot;<i>P</i>(&not;<i>C</i>)</span>
-                            </span>
+                        <div class="formula-box compact" style="margin-top: 16px;">
+                            $$\mathbb{P}(C \mid +) = \frac{\mathbb{P}(+ \mid C)\,\mathbb{P}(C)}{\mathbb{P}(+ \mid C)\,\mathbb{P}(C) + \mathbb{P}(+ \mid \neg C)\,\mathbb{P}(\neg C)}$$
                         </div>
                     </div>
 
@@ -1395,7 +1401,7 @@
 
                         <div class="posterior-bar-wrap">
                             <div class="posterior-head">
-                                <span>Prawdopodobieństwo a posteriori <i>P</i>(<i>C</i> | +)</span>
+                                <span>Prawdopodobieństwo a posteriori $\mathbb{P}(C \mid +)$</span>
                                 <span id="bayesPostVal" style="color: var(--accent); font-size: 1.2rem;">19.51%</span>
                             </div>
                             <div class="posterior-track">
@@ -1413,9 +1419,9 @@
             <div class="container">
                 <div class="section-head reveal">
                     <span class="section-tag">05 · Prawo Wielkich Liczb</span>
-                    <h2>Estymacja liczby &pi; metodą Monte Carlo</h2>
+                    <h2>Estymacja liczby $\pi$ metodą Monte Carlo</h2>
                     <p>
-                        Losujemy punkty (<i>x</i>, <i>y</i>) z rozkładu jednostajnego na kwadracie [0, 1]<sup>2</sup>. Stosunek pola ćwiartki koła do pola kwadratu wynosi &pi;/4, więc zgodnie z Prawem Wielkich Liczb estymator 4&middot;(<i>N</i><sub>w kole</sub> / <i>N</i>) zbiega prawie na pewno do &pi;.
+                        Losujemy punkty $(X_i, Y_i)$ z rozkładu jednostajnego na kwadracie $[0, 1]^2$. Stosunek pola ćwiartki koła do pola kwadratu wynosi $\frac{\pi}{4}$, więc zgodnie z Mocnym Prawem Wielkich Liczb estymator $4 \cdot (N_{\text{w kole}} / n)$ zbiega prawie na pewno do $\pi$.
                     </p>
                 </div>
 
@@ -1435,15 +1441,12 @@
                             <button type="button" class="btn btn-outline full" id="mcBurstBtn">+2 000 punktów</button>
                         </div>
 
-                        <div class="formula-box" style="margin-top: 18px;">
-                            &pi;&#770;<sub><i>n</i></sub> = 4 &middot;
-                            <span class="frac"><span class="num">1</span><span class="den"><i>n</i></span></span>
-                            &sum;<sub><i>i</i>=1</sub><sup><i>n</i></sup> <b>1</b><sub>{<i>X<sub>i</sub></i><sup>2</sup> + <i>Y<sub>i</sub></i><sup>2</sup> &le; 1}</sub>
-                            &rarr; &pi;
+                        <div class="formula-box compact" style="margin-top: 18px;">
+                            $$\hat{\pi}_n = \frac{4}{n} \sum_{i=1}^{n} \mathbf{1}_{\{X_i^2 + Y_i^2 \le 1\}} \xrightarrow{\text{p.n.}} \pi$$
                         </div>
 
                         <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted);">
-                            Błąd estymacji maleje w tempie <i>O</i>(<i>n</i><sup>&minus;1/2</sup>) — aby zmniejszyć błąd 10-krotnie, potrzeba 100 razy więcej losowań.
+                            Błąd estymacji maleje w tempie $O(n^{-1/2})$ — aby zmniejszyć błąd $10$-krotnie, potrzeba $100$ razy więcej losowań.
                         </p>
                     </div>
 
@@ -1459,7 +1462,7 @@
 
                         <div class="stats-row">
                             <div class="stat-box">
-                                <div class="lbl">Liczba prób (n)</div>
+                                <div class="lbl">Liczba prób ($n$)</div>
                                 <div class="val" id="mcTotal">0</div>
                             </div>
                             <div class="stat-box">
@@ -1467,11 +1470,11 @@
                                 <div class="val" id="mcInside" style="color: var(--success);">0</div>
                             </div>
                             <div class="stat-box">
-                                <div class="lbl">Estymata &pi;&#770;</div>
+                                <div class="lbl">Estymata $\hat{\pi}_n$</div>
                                 <div class="val" id="mcPi" style="color: var(--accent);">—</div>
                             </div>
                             <div class="stat-box">
-                                <div class="lbl">Błąd |&pi;&#770; &minus; &pi;|</div>
+                                <div class="lbl">Błąd $|\hat{\pi}_n - \pi|$</div>
                                 <div class="val" id="mcErr">—</div>
                             </div>
                         </div>
@@ -1495,22 +1498,22 @@
                     <article class="quiz-card" data-quiz="monty">
                         <h3>1. Problem Monty'ego Halla</h3>
                         <p class="q-text">
-                            Wybierasz 1 z 3 zamkniętych bramek (za jedną jest nagroda). Prowadzący otwiera inną pustą bramkę i proponuje zmianę wyboru. Co daje większą szansę wygranej?
+                            Wybierasz $1$ z $3$ zamkniętych bramek (za jedną jest nagroda). Prowadzący otwiera inną pustą bramkę i proponuje zmianę wyboru. Co daje większą szansę wygranej?
                         </p>
                         <div class="quiz-options">
-                            <button type="button" class="quiz-opt" data-ok="false">Pozostanie przy wyborze (szanse 50/50)</button>
-                            <button type="button" class="quiz-opt" data-ok="true">Zmiana bramki (zwiększa szansę do 2/3)</button>
-                            <button type="button" class="quiz-opt" data-ok="false">To bez znaczenia, obie opcje dają 1/3</button>
+                            <button type="button" class="quiz-opt" data-ok="false">Pozostanie przy wyborze (szanse $50/50$)</button>
+                            <button type="button" class="quiz-opt" data-ok="true">Zmiana bramki (zwiększa szansę do $\frac{2}{3}$)</button>
+                            <button type="button" class="quiz-opt" data-ok="false">To bez znaczenia, obie opcje dają $\frac{1}{3}$</button>
                         </div>
                         <div class="quiz-feedback">
-                            <strong>Zmiana bramki daje <i>P</i> = 2/3!</strong> Początkowo z szansą 2/3 wskazałeś bramkę pustą. Ponieważ prowadzący zawsze odsłania drugą pustą bramkę, zmiana wyboru wygrywa zawsze wtedy, gdy pierwszy wybór był nietrafiony.
+                            <strong>Zmiana bramki daje $\mathbb{P} = \frac{2}{3}$!</strong> Początkowo z szansą $\frac{2}{3}$ wskazałeś bramkę pustą. Ponieważ prowadzący zawsze odsłania drugą pustą bramkę, zmiana wyboru wygrywa zawsze wtedy, gdy pierwszy wybór był nietrafiony.
                         </div>
                     </article>
 
                     <article class="quiz-card" data-quiz="birthday">
                         <h3>2. Paradoks urodzin</h3>
                         <p class="q-text">
-                            Ile co najmniej osób musi znaleźć się w jednym pokoju, aby prawdopodobieństwo, że przynajmniej dwie mają urodziny tego samego dnia roku, przekroczyło 50%?
+                            Ile co najmniej osób musi znaleźć się w jednym pokoju, aby prawdopodobieństwo, że przynajmniej dwie mają urodziny tego samego dnia roku, przekroczyło $50\%$?
                         </p>
                         <div class="quiz-options">
                             <button type="button" class="quiz-opt" data-ok="true">23 osoby</button>
@@ -1518,22 +1521,22 @@
                             <button type="button" class="quiz-opt" data-ok="false">183 osoby</button>
                         </div>
                         <div class="quiz-feedback">
-                            <strong>Wystarczą 23 osoby!</strong> Liczba par rośnie kwadratowo: dla 23 osób istnieje aż 253 pary. Szansa, że wszyscy mają różne dni urodzin, wynosi ok. 49.27%, więc szansa co najmniej jednej kolizji to 50.73%.
+                            <strong>Wystarczą 23 osoby!</strong> Liczba par rośnie kwadratowo: dla $23$ osób istnieje aż $\binom{23}{2} = 253$ pary. Szansa, że wszyscy mają różne dni urodzin, wynosi ok. $49{,}27\%$, więc szansa co najmniej jednej kolizji to $50{,}73\%$.
                         </div>
                     </article>
 
                     <article class="quiz-card" data-quiz="gambler">
                         <h3>3. Błąd hazardzisty</h3>
                         <p class="q-text">
-                            Symetryczną monetą rzucono 6 razy i za każdym razem wypadł orzeł. Jakie jest prawdopodobieństwo, że w 7. rzucie wypadnie reszka?
+                            Symetryczną monetą rzucono $6$ razy i za każdym razem wypadł orzeł. Jakie jest prawdopodobieństwo, że w $7.$ rzucie wypadnie reszka?
                         </p>
                         <div class="quiz-options">
-                            <button type="button" class="quiz-opt" data-ok="false">Większe niż 1/2 — reszka „musi” się wyrównać</button>
-                            <button type="button" class="quiz-opt" data-ok="false">Mniejsze niż 1/2 — trwa seria orłów</button>
-                            <button type="button" class="quiz-opt" data-ok="true">Dokładnie 1/2 — rzuty są niezależne</button>
+                            <button type="button" class="quiz-opt" data-ok="false">Większe niż $\frac{1}{2}$ — reszka „musi” się wyrównać</button>
+                            <button type="button" class="quiz-opt" data-ok="false">Mniejsze niż $\frac{1}{2}$ — trwa seria orłów</button>
+                            <button type="button" class="quiz-opt" data-ok="true">Dokładnie $\frac{1}{2}$ — rzuty są niezależne</button>
                         </div>
                         <div class="quiz-feedback">
-                            <strong>Dokładnie 1/2!</strong> Moneta nie ma pamięci. Prawo Wielkich Liczb nie „wyrównuje” przeszłych odchyleń, lecz rozcieńcza ich wpływ na średnią w miarę wzrostu liczby kolejnych niezależnych prób.
+                            <strong>Dokładnie $\frac{1}{2}$!</strong> Moneta nie ma pamięci. Prawo Wielkich Liczb nie „wyrównuje” przeszłych odchyleń, lecz rozcieńcza ich wpływ na średnią w miarę wzrostu liczby kolejnych niezależnych prób.
                         </div>
                     </article>
                 </div>
@@ -1543,7 +1546,7 @@
 
     <footer>
         <div class="container">
-            <strong>Stochastyka</strong> — interaktywna strona edukacyjna o rachunku prawdopodobieństwa · HTML5 Canvas, CSS Grid i JavaScript
+            <strong>Stochastyka</strong> — interaktywna strona edukacyjna o rachunku prawdopodobieństwa · HTML5 Canvas, CSS Grid, JavaScript i KaTeX
         </div>
     </footer>
 
@@ -1551,9 +1554,25 @@
 
     <script>
         /* =========================================================
-           NARZĘDZIA POMOCNICZE (MATEMATYKA, MOTYW, CANVAS HiDPI)
+           NARZĘDZIA POMOCNICZE (KaTeX, MATEMATYKA, MOTYW, CANVAS HiDPI)
            ========================================================= */
         const root = document.documentElement;
+
+        const KATEX_OPTS = {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ],
+            throwOnError: false
+        };
+
+        function renderMath(target = document.body) {
+            if (window.renderMathInElement && target) {
+                window.renderMathInElement(target, KATEX_OPTS);
+            }
+        }
 
         function getThemeColors() {
             const s = getComputedStyle(root);
@@ -1845,38 +1864,38 @@
         const distConfigs = {
             normal: {
                 discrete: false,
-                desc: "Rozkład normalny N(μ, σ²) modeluje sumę wielu drobnych, niezależnych czynników losowych. Reguła 3σ: ok. 68.3% masy leży w [μ−σ, μ+σ].",
+                desc: "Rozkład normalny $\\mathcal{N}(\\mu, \\sigma^2)$ modeluje sumę wielu drobnych, niezależnych czynników losowych. Reguła $3\\sigma$: ok. $68{,}3\\%$ masy leży w $[\\mu - \\sigma, \\mu + \\sigma]$.",
                 params: [
-                    { key: "mu", label: "Średnia μ", min: -4, max: 4, step: 0.1, value: 0 },
-                    { key: "sigma", label: "Odchylenie σ", min: 0.4, max: 3, step: 0.1, value: 1 }
+                    { key: "mu", label: "Średnia $\\mu$", min: -4, max: 4, step: 0.1, value: 0 },
+                    { key: "sigma", label: "Odchylenie $\\sigma$", min: 0.4, max: 3, step: 0.1, value: 1 }
                 ],
                 domain: () => [-8, 8],
                 bounds: { min: -8, max: 8, step: 0.1, a: -1, b: 1 }
             },
             binomial: {
                 discrete: true,
-                desc: "Rozkład dwumianowy Bin(n, p) opisuje liczbę sukcesów w n niezależnych próbach Bernoulliego o stałym prawdopodobieństwie sukcesu p.",
+                desc: "Rozkład dwumianowy $\\mathrm{Bin}(n, p)$ opisuje liczbę sukcesów w $n$ niezależnych próbach Bernoulliego o stałym prawdopodobieństwie sukcesu $p$.",
                 params: [
-                    { key: "n", label: "Liczba prób n", min: 5, max: 40, step: 1, value: 16 },
-                    { key: "p", label: "Szansa sukcesu p", min: 0.05, max: 0.95, step: 0.01, value: 0.5 }
+                    { key: "n", label: "Liczba prób $n$", min: 5, max: 40, step: 1, value: 16 },
+                    { key: "p", label: "Szansa sukcesu $p$", min: 0.05, max: 0.95, step: 0.01, value: 0.5 }
                 ],
                 domain: (st) => [0, st.n],
                 bounds: { min: 0, max: 40, step: 1, a: 6, b: 10 }
             },
             poisson: {
                 discrete: true,
-                desc: "Rozkład Poissona Pois(λ) modeluje liczbę rzadkich zdarzeń zachodzących w ustalonym przedziale czasu przy średniej intensywności λ.",
+                desc: "Rozkład Poissona $\\mathrm{Pois}(\\lambda)$ modeluje liczbę rzadkich zdarzeń zachodzących w ustalonym przedziale czasu przy średniej intensywności $\\lambda$.",
                 params: [
-                    { key: "lambda", label: "Intensywność λ", min: 0.5, max: 18, step: 0.5, value: 5 }
+                    { key: "lambda", label: "Intensywność $\\lambda$", min: 0.5, max: 18, step: 0.5, value: 5 }
                 ],
                 domain: (st) => [0, Math.max(15, Math.ceil(st.lambda + 4 * Math.sqrt(st.lambda)))],
                 bounds: { min: 0, max: 35, step: 1, a: 3, b: 7 }
             },
             exponential: {
                 discrete: false,
-                desc: "Rozkład wykładniczy Exp(λ) opisuje czas oczekiwania na pierwsze zdarzenie w procesie Poissona. Wyróżnia go własność braku pamięci.",
+                desc: "Rozkład wykładniczy $\\mathrm{Exp}(\\lambda)$ opisuje czas oczekiwania na pierwsze zdarzenie w procesie Poissona. Wyróżnia go własność braku pamięci.",
                 params: [
-                    { key: "lambda", label: "Parametr intensywności λ", min: 0.2, max: 3, step: 0.05, value: 1 }
+                    { key: "lambda", label: "Parametr intensywności $\\lambda$", min: 0.2, max: 3, step: 0.05, value: 1 }
                 ],
                 domain: (st) => [0, Math.max(4, Math.min(18, 6 / st.lambda))],
                 bounds: { min: 0, max: 12, step: 0.1, a: 0.5, b: 2.0 }
@@ -1928,6 +1947,8 @@
             boundBEl.value = cfg.bounds.b;
 
             distDesc.textContent = cfg.desc;
+            renderMath(distSlidersEl);
+            renderMath(distDesc);
             drawDist();
         }
 
@@ -2189,7 +2210,7 @@
             }
             galtonBalls.push({
                 path,
-                progress: 0, // od 0 do galtonRows + 1
+                progress: 0,
                 finalBin: pos
             });
         }
@@ -2335,7 +2356,6 @@
                     const y0 = topY + rIdx * rowStepY;
                     const y1 = topY + (rIdx + 1) * rowStepY;
                     x = x0 + (x1 - x0) * frac;
-                    // Delikatny łuk odbicia od kołka
                     const bounce = Math.sin(frac * Math.PI) * 5;
                     y = y0 + (y1 - y0) * frac - bounce;
                 } else {
@@ -2516,8 +2536,8 @@
         let mcAnimId = null;
         let mcTotal = 0;
         let mcInside = 0;
-        let mcSamples = []; // max 6000 widocznych punktów dla wydajności
-        let mcHistory = []; // historia zbieżności
+        let mcSamples = [];
+        let mcHistory = [];
 
         function addMCPoints(count) {
             for (let i = 0; i < count; i++) {
@@ -2567,7 +2587,6 @@
             const ox = (w - size) / 2;
             const oy = (h - size) / 2;
 
-            // Tło ćwiartki koła
             ctx.fillStyle = "rgba(34, 197, 94, 0.09)";
             ctx.beginPath();
             ctx.moveTo(ox, oy + size);
@@ -2575,7 +2594,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Punkty losowe
             for (const pt of mcSamples) {
                 const px = ox + pt.x * size;
                 const py = oy + (1 - pt.y) * size;
@@ -2583,7 +2601,6 @@
                 ctx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4);
             }
 
-            // Ramka kwadratu i łuk okręgu
             ctx.strokeStyle = c.axis;
             ctx.lineWidth = 1.6;
             ctx.strokeRect(ox, oy, size, size);
@@ -2606,7 +2623,6 @@
             const yMin = 2.4, yMax = 3.9;
             const toY = (v) => h - padB - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
 
-            // Siatka
             ctx.strokeStyle = c.grid;
             ctx.fillStyle = c.muted;
             ctx.font = "11px -apple-system, sans-serif";
@@ -2621,7 +2637,6 @@
                 ctx.fillText(yv.toFixed(2), padL - 6, cy + 4);
             });
 
-            // Linia odniesienia y = pi
             const piY = toY(Math.PI);
             ctx.save();
             ctx.strokeStyle = c.warning;
@@ -2637,7 +2652,6 @@
             ctx.fillText("π ≈ 3.14159", w - padR - 4, piY - 6);
             ctx.restore();
 
-            // Krzywa zbieżności estymatora
             if (mcHistory.length >= 2) {
                 const maxN = mcHistory[mcHistory.length - 1].n;
                 ctx.strokeStyle = c.accent;
@@ -2657,7 +2671,6 @@
                 ctx.fillText("Kliknij Start lub +2 000 punktów, aby obserwować zbieżność", padL + pw / 2, padT + ph / 2);
             }
 
-            // Osie
             ctx.strokeStyle = c.axis;
             ctx.lineWidth = 1.4;
             ctx.beginPath();
@@ -2738,9 +2751,11 @@
         resetGalton();
         updateBayes();
         drawMCAll();
-
-        // Delikatny rozruch początkowy na Desce Galtona i Monte Carlo dla wrażenia „żywej” strony
         addMCPoints(350);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderMath(document.body);
+        });
 
         let resizeTimer = null;
         window.addEventListener("resize", () => {
