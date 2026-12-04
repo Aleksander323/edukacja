@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stochastyka — Interaktywny Przewodnik po Rachunku Prawdopodobieństwa</title>
+    <meta name="description" content="Nowoczesna strona edukacyjna o rachunku prawdopodobieństwa z animacjami, symulacjami Monte Carlo, Deską Galtona, Twierdzeniem Bayesa i eksploratorem rozkładów.">
+    <style>
+        :root {
+            --bg: #0b1120;
+            --bg-alt: #0f172a;
+            --surface: rgba(30, 41, 59, 0.72);
+            --surface-solid: #1e293b;
+            --surface-hover: #273549;
+            --border: rgba(148, 163, 184, 0.18);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-2: #a855f7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --canvas-bg: #0b1222;
+            --grid-line: rgba(148, 163, 184, 0.14);
+            --axis-line: rgba(203, 213, 225, 0.55);
+            --shadow: 0 18px 45px rgba(2, 6, 23, 0.45);
+            --radius: 16px;
+            --nav-h: 68px;
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --bg-alt: #f1f5f9;
+            --surface: rgba(255, 255, 255, 0.88);
+            --surface-solid: #ffffff;
+            --surface-hover: #f1f5f9;
+            --border: rgba(15, 23, 42, 0.11);
+            --text: #0f172a;
+            --text-muted: #475569;
+            --accent: #0284c7;
+            --accent-strong: #0369a1;
+            --accent-2: #7c3aed;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --canvas-bg: #ffffff;
+            --grid-line: rgba(15, 23, 42, 0.08);
+            --axis-line: rgba(51, 65, 85, 0.65);
+            --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--nav-h) + 20px);
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Pasek postępu czytania */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--success));
+            z-index: 1001;
+            transition: width 0.08s linear;
+        }
+
+        /* Nawigacja */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: var(--nav-h);
+            background: rgba(11, 17, 32, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.25s ease;
+        }
+
+        [data-theme="light"] .navbar {
+            background: rgba(248, 250, 252, 0.85);
+        }
+
+        .nav-inner {
+            max-width: 1220px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 800;
+            font-size: 1.08rem;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Sekcja powitalna (Hero z animowanym banerem Canvas) */
+        .hero {
+            position: relative;
+            min-height: calc(100vh - var(--nav-h));
+            min-height: min(690px, calc(100svh - var(--nav-h)));
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+
+        #heroCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(11, 17, 32, 0.84) 0%, rgba(11, 17, 32, 0.56) 55%, rgba(11, 17, 32, 0.35) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        [data-theme="light"] .hero-overlay {
+            background: radial-gradient(circle at 20% 50%, rgba(248, 250, 252, 0.92) 0%, rgba(248, 250, 252, 0.72) 55%, rgba(248, 250, 252, 0.42) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 56px 20px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 32px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .hero h1 {
+            margin: 0 0 18px 0;
+            font-size: clamp(2.1rem, 4.6vw, 3.65rem);
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+        }
+
+        .gradient-text {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-lead {
+            margin: 0 0 28px 0;
+            font-size: clamp(1rem, 1.45vw, 1.15rem);
+            color: var(--text-muted);
+            max-width: 60ch;
+        }
+
+        .hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 11px 20px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            font-size: 0.94rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent-2));
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.38);
+        }
+
+        .btn-outline {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            min-height: 38px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            border-radius: 9px;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            max-width: 540px;
+        }
+
+        .metric-pill {
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .metric-pill strong {
+            display: block;
+            font-size: 1.15rem;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-pill span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .hero-card {
+            justify-self: end;
+            max-width: 340px;
+            padding: 20px;
+            border-radius: var(--radius);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 0.95rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .hero-card p {
+            margin: 0 0 12px 0;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .formula-box {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.04rem;
+            text-align: center;
+            color: var(--text);
+            overflow-x: auto;
+        }
+
+        [data-theme="light"] .formula-box {
+            background: #f1f5f9;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+            line-height: 1.15;
+            font-size: 0.9em;
+        }
+
+        .frac .num {
+            border-bottom: 1px solid currentColor;
+            padding: 0 4px 2px;
+        }
+
+        .frac .den {
+            padding: 2px 4px 0;
+        }
+
+        /* Sekcje główne */
+        main section {
+            padding: 76px 20px;
+            position: relative;
+        }
+
+        main section:nth-of-type(even) {
+            background: var(--bg-alt);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+
+        .section-head {
+            max-width: 740px;
+            margin-bottom: 36px;
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .section-head h2 {
+            margin: 0 0 10px 0;
+            font-size: clamp(1.65rem, 3vw, 2.35rem);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .section-head p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1.02rem;
+        }
+
+        /* Karty i układy */
+        .cards-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-family: Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.12rem;
+        }
+
+        .card p {
+            margin: 0 0 14px 0;
+            color: var(--text-muted);
+            font-size: 0.94rem;
+        }
+
+        /* Panel interaktywny (symulatory) */
+        .lab-grid {
+            display: grid;
+            grid-template-columns: 330px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .controls-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stage-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            flex: 1 1 auto;
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0b1120;
+        }
+
+        [data-theme="light"] .tab-btn.active {
+            color: #ffffff;
+        }
+
+        .slider-group {
+            margin-bottom: 16px;
+        }
+
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .slider-val {
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.28);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid var(--surface-solid);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid var(--surface-solid);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .toggle-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 14px 0 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+
+        .toggle-list label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-list input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-row .full {
+            grid-column: 1 / -1;
+        }
+
+        .canvas-box {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--canvas-bg);
+        }
+
+        .canvas-box canvas {
+            display: block;
+            width: 100%;
+            height: 380px;
+        }
+
+        .canvas-box.tall canvas {
+            height: 430px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            padding: 11px 13px;
+            border-radius: 11px;
+            background: rgba(15, 23, 42, 0.36);
+            border: 1px solid var(--border);
+        }
+
+        [data-theme="light"] .stat-box {
+            background: #f8fafc;
+        }
+
+        .stat-box .lbl {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-box .val {
+            margin-top: 2px;
+            font-size: 1.06rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Bayes Waffle Grid */
+        .waffle-wrap {
+            display: grid;
+            grid-template-columns: repeat(40, minmax(0, 1fr));
+            gap: 3px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--canvas-bg);
+            border: 1px solid var(--border);
+        }
+
+        .waffle-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 2px;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .cell-tp { background: #ef4444; }
+        .cell-fn { background: #f59e0b; }
+        .cell-fp { background: #a855f7; }
+        .cell-tn { background: rgba(148, 163, 184, 0.26); }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 14px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .posterior-bar-wrap {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .posterior-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .posterior-track {
+            width: 100%;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.24);
+            overflow: hidden;
+        }
+
+        .posterior-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--danger), var(--accent-2));
+            transition: width 0.25s ease;
+        }
+
+        /* Monte Carlo dual canvas */
+        .mc-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+            gap: 16px;
+        }
+
+        .mc-square canvas {
+            height: 330px;
+        }
+
+        .mc-line canvas {
+            height: 330px;
+        }
+
+        /* Sekcja paradoksów / sprawdź intuicję */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .quiz-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+        }
+
+        .quiz-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.08rem;
+        }
+
+        .quiz-card .q-text {
+            margin: 0 0 16px 0;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .quiz-opt {
+            width: 100%;
+            text-align: left;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .quiz-opt:hover {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .quiz-opt.correct {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.16);
+            color: var(--success);
+        }
+
+        .quiz-opt.wrong {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.14);
+            color: var(--danger);
+        }
+
+        .quiz-feedback {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: var(--text);
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animacja pojawiania się podczas przewijania */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stopka i przycisk powrotu na górę */
+        footer {
+            padding: 36px 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .to-top {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface-solid);
+            color: var(--text);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: grid;
+            place-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+            transition: all 0.25s ease;
+            z-index: 950;
+        }
+
+        .to-top.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .to-top:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Responsywność (tablet i telefon) */
+        @media (max-width: 980px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                padding: 40px 20px;
+            }
+
+            .hero-card {
+                justify-self: start;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-3,
+            .quiz-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mc-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .menu-toggle {
+                display: grid;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: var(--nav-h);
+                left: 0;
+                right: 0;
+                background: var(--surface-solid);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px 20px 20px;
+                gap: 6px;
+                box-shadow: var(--shadow);
+                transform: translateY(-130%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.25s ease, opacity 0.25s ease;
+            }
+
+            .nav-links.open {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .nav-links a {
+                padding: 12px 14px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            main section {
+                padding: 52px 14px;
+            }
+
+            .controls-panel,
+            .stage-panel,
+            .card,
+            .quiz-card {
+                padding: 16px;
+            }
+
+            .hero-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .canvas-box canvas {
+                height: 300px;
+            }
+
+            .canvas-box.tall canvas {
+                height: 360px;
+            }
+
+            .waffle-wrap {
+                grid-template-columns: repeat(25, minmax(0, 1fr));
+                gap: 2px;
+                padding: 10px;
+            }
+
+            .btn-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="#start" class="brand">
+                <span class="brand-logo">P</span>
+                <span>Stochastyka</span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#aksjomaty">Aksjomaty</a></li>
+                <li><a href="#rozklady">Rozkłady</a></li>
+                <li><a href="#galton">Deska Galtona</a></li>
+                <li><a href="#bayes">Bayes</a></li>
+                <li><a href="#montecarlo">Monte Carlo</a></li>
+                <li><a href="#intuicja">Paradoksy</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button type="button" class="icon-btn" id="themeToggle" aria-label="Przełącz motyw jasny lub ciemny" title="Zmień motyw">☀️</button>
+                <button type="button" class="icon-btn menu-toggle" id="menuToggle" aria-label="Otwórz menu" aria-expanded="false">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="start">
+        <canvas id="heroCanvas" aria-hidden="true"></canvas>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div>
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    Interaktywne laboratorium probabilistyki
+                </div>
+                <h1>Zrozum <span class="gradient-text">rachunek prawdopodobieństwa</span> przez symulacje</h1>
+                <p class="hero-lead">
+                    Od aksjomatów Kołmogorowa po Centralne Twierdzenie Graniczne, Twierdzenie Bayesa i metodę Monte Carlo. Eksperymentuj z parametrami na żywo i obserwuj, jak z chaosu wyłania się matematyczny porządek.
+                </p>
+                <div class="hero-cta">
+                    <a href="#rozklady" class="btn btn-primary">Otwórz symulatory</a>
+                    <a href="#aksjomaty" class="btn btn-outline">Poznaj fundamenty</a>
+                </div>
+                <div class="hero-metrics">
+                    <div class="metric-pill">
+                        <strong>4 symulatory</strong>
+                        <span>Wykresy i animacje 60 FPS</span>
+                    </div>
+                    <div class="metric-pill">
+                        <strong>10+ suwaków</strong>
+                        <span>Zmiana parametrów na żywo</span>
+                    </div>
+                    <div class="metric-pill">
+                        <strong>100% RWD</strong>
+                        <span>Wygodna obsługa na telefonie</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="hero-card">
+                <h3>Co dzieje się w tle?</h3>
+                <p>
+                    Animacja w banerze generuje na bieżąco trajektorie błądzenia losowego (przybliżenie ruchu Browna). Po prawej stronie punkty końcowe układają się w krzywą Gaussa.
+                </p>
+                <div class="formula-box">
+                    <i>f</i>(<i>x</i>) =
+                    <span class="frac"><span class="num">1</span><span class="den">&sigma;&radic;(2&pi;)</span></span>
+                    exp(&minus;<span class="frac"><span class="num">(<i>x</i> &minus; &mu;)<sup>2</sup></span><span class="den">2&sigma;<sup>2</sup></span></span>)
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <main>
+        <!-- SEKCJA 1: AKSJOMATY -->
+        <section id="aksjomaty">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-tag">01 · Fundamenty teorii</span>
+                    <h2>Aksjomaty Kołmogorowa</h2>
+                    <p>
+                        Nowoczesny rachunek prawdopodobieństwa opiera się na przestrzeni probabilistycznej (&Omega;, &Fscr;, <i>P</i>), gdzie miara prawdopodobieństwa <i>P</i> spełnia trzy proste, lecz potężne aksjomaty.
+                    </p>
+                </div>
+
+                <div class="cards-3">
+                    <article class="card reveal">
+                        <div class="card-icon">I</div>
+                        <h3>Nieujemność</h3>
+                        <p>
+                            Prawdopodobieństwo każdego zdarzenia mierzalnego <i>A</i> &isin; &Fscr; jest liczbą rzeczywistą nieujemną (i nie przekracza 1).
+                        </p>
+                        <div class="formula-box">0 &le; <i>P</i>(<i>A</i>) &le; 1</div>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">II</div>
+                        <h3>Unormowanie</h3>
+                        <p>
+                            Zdarzenie pewne &Omega; obejmuje wszystkie możliwe wyniki doświadczenia losowego, więc jego prawdopodobieństwo wynosi dokładnie 1.
+                        </p>
+                        <div class="formula-box"><i>P</i>(&Omega;) = 1, &nbsp; <i>P</i>(&empty;) = 0</div>
+                    </article>
+
+                    <article class="card reveal">
+                        <div class="card-icon">III</div>
+                        <h3>Przeliczalna addytywność</h3>
+                        <p>
+                            Dla parami rozłącznych zdarzeń <i>A</i><sub>1</sub>, <i>A</i><sub>2</sub>, &hellip; prawdopodobieństwo ich sumy jest równe sumie ich prawdopodobieństw.
+                        </p>
+                        <div class="formula-box"><i>P</i>(&bigcup;<sub><i>i</i>=1</sub><sup>&infin;</sup> <i>A<sub>i</sub></i>) = &sum;<sub><i>i</i>=1</sub><sup>&infin;</sup> <i>P</i>(<i>A<sub>i</sub></i>)</div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKCJA 2: EKSPLORATOR ROZKŁADÓW -->
+        <section id="rozklady">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-tag">02 · Zmienne losowe</span>
+                    <h2>Interaktywny eksplorator rozkładów</h2>
+                    <p>
+                        Wybierz rozkład dyskretny lub ciągły, reguluj jego parametry suwakami oraz zaznacz przedział [<i>a</i>, <i>b</i>], aby obliczyć dokładne prawdopodobieństwo <i>P</i>(<i>a</i> &le; <i>X</i> &le; <i>b</i>).
+                    </p>
+                </div>
+
+                <div class="lab-grid reveal">
+                    <div class="controls-panel">
+                        <div class="tabs" id="distTabs" role="tablist">
+                            <button type="button" class="tab-btn active" data-dist="normal">Normalny</button>
+                            <button type="button" class="tab-btn" data-dist="binomial">Dwumianowy</button>
+                            <button type="button" class="tab-btn" data-dist="poisson">Poissona</button>
+                            <button type="button" class="tab-btn" data-dist="exponential">Wykładniczy</button>
+                        </div>
+
+                        <div class="tabs" id="distModeTabs">
+                            <button type="button" class="tab-btn active" data-mode="pdf">Gęstość / PMF</button>
+                            <button type="button" class="tab-btn" data-mode="cdf">Dystrybuanta (CDF)</button>
+                        </div>
+
+                        <div id="distSliders"></div>
+
+                        <div style="border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px;">
+                            <div class="slider-group">
+                                <div class="slider-head">
+                                    <label for="boundA">Dolna granica przedziału <i>a</i></label>
+                                    <span class="slider-val" id="boundAVal">-1.0</span>
+                                </div>
+                                <input type="range" id="boundA" min="-8" max="8" step="0.1" value="-1">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-head">
+                                    <label for="boundB">Górna granica przedziału <i>b</i></label>
+                                    <span class="slider-val" id="boundBVal">1.0</span>
+                                </div>
+                                <input type="range" id="boundB" min="-8" max="8" step="0.1" value="1">
+                            </div>
+                        </div>
+
+                        <p id="distDesc" style="margin: 8px 0 0; font-size: 0.85rem; color: var(--text-muted);"></p>
+                    </div>
+
+                    <div class="stage-panel">
+                        <div class="canvas-box">
+                            <canvas id="distCanvas"></canvas>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="lbl">P(a &le; X &le; b)</div>
+                                <div class="val" id="distProb" style="color: var(--accent);">68.27%</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Wartość oczekiwana E[X]</div>
+                                <div class="val" id="distMean">0.00</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Wariancja Var(X)</div>
+                                <div class="val" id="distVar">1.00</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Odchylenie &sigma;</div>
+                                <div class="val" id="distStd">1.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKCJA 3: DESKA GALTONA I CTG -->
+        <section id="galton">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-tag">03 · Centralne Twierdzenie Graniczne</span>
+                    <h2>Animowana Deska Galtona</h2>
+                    <p>
+                        Każda kulka na kolejnym rzędzie kołków odbija się w prawo z prawdopodobieństwem <i>p</i> lub w lewo z prawdopodobieństwem 1 &minus; <i>p</i>. Suma niezależnych kroków tworzy rozkład dwumianowy, który wraz ze wzrostem liczby rzędów zbiega do rozkładu normalnego.
+                    </p>
+                </div>
+
+                <div class="lab-grid reveal">
+                    <div class="controls-panel">
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="galtonRows">Liczba rzędów kołków (<i>n</i>)</label>
+                                <span class="slider-val" id="galtonRowsVal">12</span>
+                            </div>
+                            <input type="range" id="galtonRows" min="6" max="16" step="1" value="12">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="galtonP">Prawdopodobieństwo w prawo (<i>p</i>)</label>
+                                <span class="slider-val" id="galtonPVal">0.50</span>
+                            </div>
+                            <input type="range" id="galtonP" min="0.15" max="0.85" step="0.05" value="0.50">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="galtonSpeed">Tempo spadania kulek</label>
+                                <span class="slider-val" id="galtonSpeedVal">5</span>
+                            </div>
+                            <input type="range" id="galtonSpeed" min="1" max="10" step="1" value="5">
+                        </div>
+
+                        <div class="toggle-list">
+                            <label>
+                                <input type="checkbox" id="galtonShowNormal" checked>
+                                <span>Nałóż krzywą Gaussa (aproksymacja CTG)</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" id="galtonShowBinom" checked>
+                                <span>Pokaż punkty teoretyczne Bin(<i>n</i>, <i>p</i>)</span>
+                            </label>
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-primary" id="galtonToggleBtn">Start</button>
+                            <button type="button" class="btn btn-outline" id="galtonResetBtn">Reset</button>
+                            <button type="button" class="btn btn-outline full" id="galtonBurstBtn">+200 kulek natychmiast</button>
+                        </div>
+                    </div>
+
+                    <div class="stage-panel">
+                        <div class="canvas-box tall">
+                            <canvas id="galtonCanvas"></canvas>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="lbl">Zebrane kulki (N)</div>
+                                <div class="val" id="galtonCount">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Średnia emp. / teor.</div>
+                                <div class="val" id="galtonMean">— / 6.00</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Odchylenie emp. / teor.</div>
+                                <div class="val" id="galtonStd">— / 1.73</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKCJA 4: TWIERDZENIE BAYESA -->
+        <section id="bayes">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-tag">04 · Prawdopodobieństwo warunkowe</span>
+                    <h2>Twierdzenie Bayesa i paradoks testu</h2>
+                    <p>
+                        Dlaczego test o 95% czułości i swoistości przy rzadkiej chorobie (1%) daje w większości fałszywe alarmy? Zmień suwaki, aby zobaczyć aktualizację prawdopodobieństwa na populacji 1000 osób.
+                    </p>
+                </div>
+
+                <div class="lab-grid reveal">
+                    <div class="controls-panel">
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="bayesPrev">Częstość a priori <i>P</i>(<i>C</i>)</label>
+                                <span class="slider-val" id="bayesPrevVal">2.0%</span>
+                            </div>
+                            <input type="range" id="bayesPrev" min="0.2" max="50" step="0.2" value="2">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="bayesSens">Czułość testu <i>P</i>(+ | <i>C</i>)</label>
+                                <span class="slider-val" id="bayesSensVal">95.0%</span>
+                            </div>
+                            <input type="range" id="bayesSens" min="50" max="99.5" step="0.5" value="95">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="bayesSpec">Swoistość testu <i>P</i>(&minus; | &not;<i>C</i>)</label>
+                                <span class="slider-val" id="bayesSpecVal">92.0%</span>
+                            </div>
+                            <input type="range" id="bayesSpec" min="50" max="99.5" step="0.5" value="92">
+                        </div>
+
+                        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">Gotowe scenariusze</div>
+                            <div class="btn-row">
+                                <button type="button" class="btn btn-outline btn-sm" data-bayes-preset="rare">Rzadka choroba</button>
+                                <button type="button" class="btn btn-outline btn-sm" data-bayes-preset="screen">Badanie 10%</button>
+                                <button type="button" class="btn btn-outline btn-sm full" data-bayes-preset="spam">Filtr antyspamowy (35%)</button>
+                            </div>
+                        </div>
+
+                        <div class="formula-box" style="margin-top: 16px; font-size: 0.92rem;">
+                            <i>P</i>(<i>C</i>|+) =
+                            <span class="frac">
+                                <span class="num"><i>P</i>(+|<i>C</i>)&middot;<i>P</i>(<i>C</i>)</span>
+                                <span class="den"><i>P</i>(+|<i>C</i>)&middot;<i>P</i>(<i>C</i>) + <i>P</i>(+|&not;<i>C</i>)&middot;<i>P</i>(&not;<i>C</i>)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stage-panel">
+                        <div class="waffle-wrap" id="bayesWaffle" aria-label="Siatka populacji 1000 osób"></div>
+
+                        <div class="legend">
+                            <span class="legend-item"><span class="swatch cell-tp"></span> Prawdziwie dodatni (TP): <strong id="cntTP">19</strong></span>
+                            <span class="legend-item"><span class="swatch cell-fp"></span> Fałszywie dodatni (FP): <strong id="cntFP">78</strong></span>
+                            <span class="legend-item"><span class="swatch cell-fn"></span> Fałszywie ujemny (FN): <strong id="cntFN">1</strong></span>
+                            <span class="legend-item"><span class="swatch cell-tn"></span> Prawdziwie ujemny (TN): <strong id="cntTN">902</strong></span>
+                        </div>
+
+                        <div class="posterior-bar-wrap">
+                            <div class="posterior-head">
+                                <span>Prawdopodobieństwo a posteriori <i>P</i>(<i>C</i> | +)</span>
+                                <span id="bayesPostVal" style="color: var(--accent); font-size: 1.2rem;">19.51%</span>
+                            </div>
+                            <div class="posterior-track">
+                                <div class="posterior-fill" id="bayesPostFill"></div>
+                            </div>
+                            <p id="bayesSummary" style="margin: 10px 0 0; font-size: 0.87rem; color: var(--text-muted);"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKCJA 5: PRAWO WIELKICH LICZB I MONTE CARLO -->
+        <section id="montecarlo">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-tag">05 · Prawo Wielkich Liczb</span>
+                    <h2>Estymacja liczby &pi; metodą Monte Carlo</h2>
+                    <p>
+                        Losujemy punkty (<i>x</i>, <i>y</i>) z rozkładu jednostajnego na kwadracie [0, 1]<sup>2</sup>. Stosunek pola ćwiartki koła do pola kwadratu wynosi &pi;/4, więc zgodnie z Prawem Wielkich Liczb estymator 4&middot;(<i>N</i><sub>w kole</sub> / <i>N</i>) zbiega prawie na pewno do &pi;.
+                    </p>
+                </div>
+
+                <div class="lab-grid reveal">
+                    <div class="controls-panel">
+                        <div class="slider-group">
+                            <div class="slider-head">
+                                <label for="mcRate">Losowań na klatkę</label>
+                                <span class="slider-val" id="mcRateVal">25</span>
+                            </div>
+                            <input type="range" id="mcRate" min="1" max="120" step="1" value="25">
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-primary" id="mcToggleBtn">Start</button>
+                            <button type="button" class="btn btn-outline" id="mcResetBtn">Reset</button>
+                            <button type="button" class="btn btn-outline full" id="mcBurstBtn">+2 000 punktów</button>
+                        </div>
+
+                        <div class="formula-box" style="margin-top: 18px;">
+                            &pi;&#770;<sub><i>n</i></sub> = 4 &middot;
+                            <span class="frac"><span class="num">1</span><span class="den"><i>n</i></span></span>
+                            &sum;<sub><i>i</i>=1</sub><sup><i>n</i></sup> <b>1</b><sub>{<i>X<sub>i</sub></i><sup>2</sup> + <i>Y<sub>i</sub></i><sup>2</sup> &le; 1}</sub>
+                            &rarr; &pi;
+                        </div>
+
+                        <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+                            Błąd estymacji maleje w tempie <i>O</i>(<i>n</i><sup>&minus;1/2</sup>) — aby zmniejszyć błąd 10-krotnie, potrzeba 100 razy więcej losowań.
+                        </p>
+                    </div>
+
+                    <div class="stage-panel">
+                        <div class="mc-grid">
+                            <div class="canvas-box mc-square">
+                                <canvas id="mcSquareCanvas"></canvas>
+                            </div>
+                            <div class="canvas-box mc-line">
+                                <canvas id="mcLineCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="lbl">Liczba prób (n)</div>
+                                <div class="val" id="mcTotal">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Trafienia w ćwiartkę</div>
+                                <div class="val" id="mcInside" style="color: var(--success);">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Estymata &pi;&#770;</div>
+                                <div class="val" id="mcPi" style="color: var(--accent);">—</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="lbl">Błąd |&pi;&#770; &minus; &pi;|</div>
+                                <div class="val" id="mcErr">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKCJA 6: SPRAWDŹ INTUICJĘ -->
+        <section id="intuicja">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="section-tag">06 · Sprawdź swoją intuicję</span>
+                    <h2>Słynne paradoksy probabilistyczne</h2>
+                    <p>
+                        Intuicja ludzka często zawodzi w zetknięciu z losowością. Kliknij wybraną odpowiedź, aby natychmiast sprawdzić uzasadnienie matematyczne.
+                    </p>
+                </div>
+
+                <div class="quiz-grid reveal">
+                    <article class="quiz-card" data-quiz="monty">
+                        <h3>1. Problem Monty'ego Halla</h3>
+                        <p class="q-text">
+                            Wybierasz 1 z 3 zamkniętych bramek (za jedną jest nagroda). Prowadzący otwiera inną pustą bramkę i proponuje zmianę wyboru. Co daje większą szansę wygranej?
+                        </p>
+                        <div class="quiz-options">
+                            <button type="button" class="quiz-opt" data-ok="false">Pozostanie przy wyborze (szanse 50/50)</button>
+                            <button type="button" class="quiz-opt" data-ok="true">Zmiana bramki (zwiększa szansę do 2/3)</button>
+                            <button type="button" class="quiz-opt" data-ok="false">To bez znaczenia, obie opcje dają 1/3</button>
+                        </div>
+                        <div class="quiz-feedback">
+                            <strong>Zmiana bramki daje <i>P</i> = 2/3!</strong> Początkowo z szansą 2/3 wskazałeś bramkę pustą. Ponieważ prowadzący zawsze odsłania drugą pustą bramkę, zmiana wyboru wygrywa zawsze wtedy, gdy pierwszy wybór był nietrafiony.
+                        </div>
+                    </article>
+
+                    <article class="quiz-card" data-quiz="birthday">
+                        <h3>2. Paradoks urodzin</h3>
+                        <p class="q-text">
+                            Ile co najmniej osób musi znaleźć się w jednym pokoju, aby prawdopodobieństwo, że przynajmniej dwie mają urodziny tego samego dnia roku, przekroczyło 50%?
+                        </p>
+                        <div class="quiz-options">
+                            <button type="button" class="quiz-opt" data-ok="true">23 osoby</button>
+                            <button type="button" class="quiz-opt" data-ok="false">75 osób</button>
+                            <button type="button" class="quiz-opt" data-ok="false">183 osoby</button>
+                        </div>
+                        <div class="quiz-feedback">
+                            <strong>Wystarczą 23 osoby!</strong> Liczba par rośnie kwadratowo: dla 23 osób istnieje aż 253 pary. Szansa, że wszyscy mają różne dni urodzin, wynosi ok. 49.27%, więc szansa co najmniej jednej kolizji to 50.73%.
+                        </div>
+                    </article>
+
+                    <article class="quiz-card" data-quiz="gambler">
+                        <h3>3. Błąd hazardzisty</h3>
+                        <p class="q-text">
+                            Symetryczną monetą rzucono 6 razy i za każdym razem wypadł orzeł. Jakie jest prawdopodobieństwo, że w 7. rzucie wypadnie reszka?
+                        </p>
+                        <div class="quiz-options">
+                            <button type="button" class="quiz-opt" data-ok="false">Większe niż 1/2 — reszka „musi” się wyrównać</button>
+                            <button type="button" class="quiz-opt" data-ok="false">Mniejsze niż 1/2 — trwa seria orłów</button>
+                            <button type="button" class="quiz-opt" data-ok="true">Dokładnie 1/2 — rzuty są niezależne</button>
+                        </div>
+                        <div class="quiz-feedback">
+                            <strong>Dokładnie 1/2!</strong> Moneta nie ma pamięci. Prawo Wielkich Liczb nie „wyrównuje” przeszłych odchyleń, lecz rozcieńcza ich wpływ na średnią w miarę wzrostu liczby kolejnych niezależnych prób.
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <strong>Stochastyka</strong> — interaktywna strona edukacyjna o rachunku prawdopodobieństwa · HTML5 Canvas, CSS Grid i JavaScript
+        </div>
+    </footer>
+
+    <button type="button" class="to-top" id="toTopBtn" aria-label="Powrót na górę">↑</button>
+
+    <script>
+        /* =========================================================
+           NARZĘDZIA POMOCNICZE (MATEMATYKA, MOTYW, CANVAS HiDPI)
+           ========================================================= */
+        const root = document.documentElement;
+
+        function getThemeColors() {
+            const s = getComputedStyle(root);
+            return {
+                bg: s.getPropertyValue("--canvas-bg").trim(),
+                text: s.getPropertyValue("--text").trim(),
+                muted: s.getPropertyValue("--text-muted").trim(),
+                accent: s.getPropertyValue("--accent").trim(),
+                accent2: s.getPropertyValue("--accent-2").trim(),
+                success: s.getPropertyValue("--success").trim(),
+                warning: s.getPropertyValue("--warning").trim(),
+                danger: s.getPropertyValue("--danger").trim(),
+                grid: s.getPropertyValue("--grid-line").trim(),
+                axis: s.getPropertyValue("--axis-line").trim(),
+                isLight: root.getAttribute("data-theme") === "light"
+            };
+        }
+
+        function setupHiDPI(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(1, Math.round(rect.width));
+            const h = Math.max(1, Math.round(rect.height));
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+            const ctx = canvas.getContext("2d");
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w, h };
+        }
+
+        // Funkcja błędu erf(x) — przybliżenie Abramowitza i Steguna (dokładność < 1.5e-7)
+        function erf(x) {
+            const sign = x >= 0 ? 1 : -1;
+            const ax = Math.abs(x);
+            const t = 1 / (1 + 0.3275911 * ax);
+            const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+            return sign * y;
+        }
+
+        function normalPDF(x, mu, sigma) {
+            const z = (x - mu) / sigma;
+            return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+        }
+
+        function normalCDF(x, mu, sigma) {
+            return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+        }
+
+        // Tablica log(n!) dla stabilności numerycznej rozkładów dyskretnych
+        const LOG_FACT = [0];
+        for (let i = 1; i <= 200; i++) {
+            LOG_FACT[i] = LOG_FACT[i - 1] + Math.log(i);
+        }
+
+        function binomPMF(k, n, p) {
+            if (k < 0 || k > n) return 0;
+            if (p === 0) return k === 0 ? 1 : 0;
+            if (p === 1) return k === n ? 1 : 0;
+            return Math.exp(LOG_FACT[n] - LOG_FACT[k] - LOG_FACT[n - k] + k * Math.log(p) + (n - k) * Math.log(1 - p));
+        }
+
+        function poissonPMF(k, lambda) {
+            if (k < 0) return 0;
+            if (lambda === 0) return k === 0 ? 1 : 0;
+            return Math.exp(k * Math.log(lambda) - lambda - LOG_FACT[k]);
+        }
+
+        /* =========================================================
+           NAWIGACJA, MOTYW, SCROLLSPY I REVEAL
+           ========================================================= */
+        const progressBar = document.getElementById("progressBar");
+        const toTopBtn = document.getElementById("toTopBtn");
+        const navLinksEl = document.getElementById("navLinks");
+        const menuToggle = document.getElementById("menuToggle");
+        const themeToggle = document.getElementById("themeToggle");
+
+        menuToggle.addEventListener("click", () => {
+            const isOpen = navLinksEl.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+        });
+
+        navLinksEl.querySelectorAll("a").forEach((a) => {
+            a.addEventListener("click", () => {
+                navLinksEl.classList.remove("open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.textContent = "☰";
+            });
+        });
+
+        function redrawAllStatic() {
+            drawDist();
+            drawGalton();
+            drawMCAll();
+        }
+
+        themeToggle.addEventListener("click", () => {
+            const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
+            redrawAllStatic();
+        });
+
+        window.addEventListener("scroll", () => {
+            const scrollTop = window.scrollY;
+            const docH = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docH > 0 ? Math.min(100, (scrollTop / docH) * 100) : 0;
+            progressBar.style.width = `${pct}%`;
+            toTopBtn.classList.toggle("show", scrollTop > 420);
+        }, { passive: true });
+
+        toTopBtn.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // ScrollSpy — podświetlanie aktywnej sekcji w nawigacji
+        const sections = document.querySelectorAll("main section[id]");
+        const navAnchors = Array.from(navLinksEl.querySelectorAll("a"));
+
+        const spyObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute("id");
+                    navAnchors.forEach((link) => {
+                        link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+                    });
+                }
+            });
+        }, { rootMargin: "-35% 0px -55% 0px" });
+
+        sections.forEach((sec) => spyObserver.observe(sec));
+
+        // Animacja pojawiania się bloków przy przewijaniu
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+        /* =========================================================
+           BANER POWITALNY: ANIMACJA TRAJEKTORII STOCHASTYCZNYCH
+           ========================================================= */
+        const heroCanvas = document.getElementById("heroCanvas");
+        let heroPaths = [];
+        let heroPhase = 0;
+
+        function createHeroPath() {
+            const hue = Math.random() < 0.65 ? 198 : 272;
+            return {
+                points: [0],
+                maxSteps: 130,
+                step: 0,
+                speed: 0.7 + Math.random() * 0.9,
+                acc: 0,
+                hue,
+                alpha: 0.25 + Math.random() * 0.45
+            };
+        }
+
+        for (let i = 0; i < 28; i++) {
+            const p = createHeroPath();
+            const pre = Math.floor(Math.random() * p.maxSteps);
+            for (let k = 0; k < pre; k++) {
+                const last = p.points[p.points.length - 1];
+                p.points.push(last + (Math.random() - 0.5) * 2.1);
+                p.step++;
+            }
+            heroPaths.push(p);
+        }
+
+        function animateHero() {
+            const { ctx, w, h } = setupHiDPI(heroCanvas);
+            const c = getThemeColors();
+            heroPhase += 0.015;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Subtelna siatka matematyczna
+            const gridStep = 44;
+            ctx.strokeStyle = c.isLight ? "rgba(15,23,42,0.045)" : "rgba(148,163,184,0.06)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let gx = 0; gx < w; gx += gridStep) {
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, h);
+            }
+            for (let gy = 0; gy < h; gy += gridStep) {
+                ctx.moveTo(0, gy);
+                ctx.lineTo(w, gy);
+            }
+            ctx.stroke();
+
+            const startX = w * 0.06;
+            const endX = w * 0.76;
+            const midY = h * 0.52;
+            const yScale = Math.min(h * 0.015, 9.5);
+
+            // Linia średniej E[W_t] = 0
+            ctx.strokeStyle = c.isLight ? "rgba(2,132,199,0.22)" : "rgba(56,189,248,0.2)";
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(startX, midY);
+            ctx.lineTo(endX, midY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Trajektorie ruchu losowego
+            for (let i = 0; i < heroPaths.length; i++) {
+                const p = heroPaths[i];
+                p.acc += p.speed;
+                while (p.acc >= 1) {
+                    p.acc -= 1;
+                    const last = p.points[p.points.length - 1];
+                    p.points.push(last + (Math.random() - 0.5) * 2.1);
+                    p.step++;
+                    if (p.step >= p.maxSteps) {
+                        heroPaths[i] = createHeroPath();
+                        break;
+                    }
+                }
+
+                const pts = p.points;
+                if (pts.length < 2) continue;
+
+                const fadeOut = p.step > p.maxSteps - 20 ? (p.maxSteps - p.step) / 20 : 1;
+                ctx.strokeStyle = `hsla(${p.hue}, 88%, ${c.isLight ? 46 : 64}%, ${p.alpha * fadeOut})`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let j = 0; j < pts.length; j++) {
+                    const x = startX + (j / p.maxSteps) * (endX - startX);
+                    const y = midY + pts[j] * yScale;
+                    if (j === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                const lx = startX + ((pts.length - 1) / p.maxSteps) * (endX - startX);
+                const ly = midY + pts[pts.length - 1] * yScale;
+                ctx.fillStyle = `hsla(${p.hue}, 95%, ${c.isLight ? 45 : 75}%, ${0.85 * fadeOut})`;
+                ctx.beginPath();
+                ctx.arc(lx, ly, 2.7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Graniczna gęstość Gaussa po prawej stronie banera
+            const bellWidth = w * 0.16;
+            const sigmaY = h * 0.17 * (1 + 0.04 * Math.sin(heroPhase));
+            const grad = ctx.createLinearGradient(endX, 0, endX + bellWidth, 0);
+            grad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+            grad.addColorStop(1, "rgba(168, 85, 247, 0.04)");
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = c.isLight ? "rgba(124, 58, 237, 0.65)" : "rgba(56, 189, 248, 0.75)";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(endX, h * 0.06);
+            for (let y = h * 0.06; y <= h * 0.94; y += 4) {
+                const z = (y - midY) / sigmaY;
+                const dx = Math.exp(-0.5 * z * z) * bellWidth;
+                ctx.lineTo(endX + dx, y);
+            }
+            ctx.lineTo(endX, h * 0.94);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            requestAnimationFrame(animateHero);
+        }
+        requestAnimationFrame(animateHero);
+
+        /* =========================================================
+           MODUŁ 1: EKSPLORATOR ROZKŁADÓW PRAWDOPODOBIEŃSTWA
+           ========================================================= */
+        const distCanvas = document.getElementById("distCanvas");
+        const distSlidersEl = document.getElementById("distSliders");
+        const boundAEl = document.getElementById("boundA");
+        const boundBEl = document.getElementById("boundB");
+        const boundAVal = document.getElementById("boundAVal");
+        const boundBVal = document.getElementById("boundBVal");
+        const distDesc = document.getElementById("distDesc");
+
+        const distConfigs = {
+            normal: {
+                discrete: false,
+                desc: "Rozkład normalny N(μ, σ²) modeluje sumę wielu drobnych, niezależnych czynników losowych. Reguła 3σ: ok. 68.3% masy leży w [μ−σ, μ+σ].",
+                params: [
+                    { key: "mu", label: "Średnia μ", min: -4, max: 4, step: 0.1, value: 0 },
+                    { key: "sigma", label: "Odchylenie σ", min: 0.4, max: 3, step: 0.1, value: 1 }
+                ],
+                domain: () => [-8, 8],
+                bounds: { min: -8, max: 8, step: 0.1, a: -1, b: 1 }
+            },
+            binomial: {
+                discrete: true,
+                desc: "Rozkład dwumianowy Bin(n, p) opisuje liczbę sukcesów w n niezależnych próbach Bernoulliego o stałym prawdopodobieństwie sukcesu p.",
+                params: [
+                    { key: "n", label: "Liczba prób n", min: 5, max: 40, step: 1, value: 16 },
+                    { key: "p", label: "Szansa sukcesu p", min: 0.05, max: 0.95, step: 0.01, value: 0.5 }
+                ],
+                domain: (st) => [0, st.n],
+                bounds: { min: 0, max: 40, step: 1, a: 6, b: 10 }
+            },
+            poisson: {
+                discrete: true,
+                desc: "Rozkład Poissona Pois(λ) modeluje liczbę rzadkich zdarzeń zachodzących w ustalonym przedziale czasu przy średniej intensywności λ.",
+                params: [
+                    { key: "lambda", label: "Intensywność λ", min: 0.5, max: 18, step: 0.5, value: 5 }
+                ],
+                domain: (st) => [0, Math.max(15, Math.ceil(st.lambda + 4 * Math.sqrt(st.lambda)))],
+                bounds: { min: 0, max: 35, step: 1, a: 3, b: 7 }
+            },
+            exponential: {
+                discrete: false,
+                desc: "Rozkład wykładniczy Exp(λ) opisuje czas oczekiwania na pierwsze zdarzenie w procesie Poissona. Wyróżnia go własność braku pamięci.",
+                params: [
+                    { key: "lambda", label: "Parametr intensywności λ", min: 0.2, max: 3, step: 0.05, value: 1 }
+                ],
+                domain: (st) => [0, Math.max(4, Math.min(18, 6 / st.lambda))],
+                bounds: { min: 0, max: 12, step: 0.1, a: 0.5, b: 2.0 }
+            }
+        };
+
+        let activeDist = "normal";
+        let activeDistMode = "pdf";
+        let distState = { mu: 0, sigma: 1, n: 16, p: 0.5, lambda: 5 };
+
+        function renderDistSliders() {
+            const cfg = distConfigs[activeDist];
+            distSlidersEl.innerHTML = "";
+            cfg.params.forEach((pm) => {
+                distState[pm.key] = pm.value;
+                const wrap = document.createElement("div");
+                wrap.className = "slider-group";
+                wrap.innerHTML = `
+                    <div class="slider-head">
+                        <label for="dp_${pm.key}">${pm.label}</label>
+                        <span class="slider-val" id="dp_${pm.key}_val">${pm.value}</span>
+                    </div>
+                    <input type="range" id="dp_${pm.key}" min="${pm.min}" max="${pm.max}" step="${pm.step}" value="${pm.value}">
+                `;
+                distSlidersEl.appendChild(wrap);
+                const input = wrap.querySelector("input");
+                const valEl = wrap.querySelector(".slider-val");
+                input.addEventListener("input", () => {
+                    distState[pm.key] = parseFloat(input.value);
+                    valEl.textContent = pm.step < 1 ? distState[pm.key].toFixed(pm.step === 0.01 ? 2 : 1) : distState[pm.key];
+                    if (activeDist === "binomial" && pm.key === "n") {
+                        boundAEl.max = distState.n;
+                        boundBEl.max = distState.n;
+                        if (parseFloat(boundAEl.value) > distState.n) boundAEl.value = distState.n;
+                        if (parseFloat(boundBEl.value) > distState.n) boundBEl.value = distState.n;
+                    }
+                    drawDist();
+                });
+            });
+
+            boundAEl.min = cfg.bounds.min;
+            boundAEl.max = activeDist === "binomial" ? distState.n : cfg.bounds.max;
+            boundAEl.step = cfg.bounds.step;
+            boundAEl.value = cfg.bounds.a;
+
+            boundBEl.min = cfg.bounds.min;
+            boundBEl.max = activeDist === "binomial" ? distState.n : cfg.bounds.max;
+            boundBEl.step = cfg.bounds.step;
+            boundBEl.value = cfg.bounds.b;
+
+            distDesc.textContent = cfg.desc;
+            drawDist();
+        }
+
+        function drawDist() {
+            const { ctx, w, h } = setupHiDPI(distCanvas);
+            const c = getThemeColors();
+            const cfg = distConfigs[activeDist];
+            const rawA = parseFloat(boundAEl.value);
+            const rawB = parseFloat(boundBEl.value);
+            const lo = Math.min(rawA, rawB);
+            const hi = Math.max(rawA, rawB);
+
+            boundAVal.textContent = cfg.discrete ? Math.round(rawA) : rawA.toFixed(1);
+            boundBVal.textContent = cfg.discrete ? Math.round(rawB) : rawB.toFixed(1);
+
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 48, padR = 20, padT = 22, padB = 36;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+            const [xMin, xMax] = cfg.domain(distState);
+
+            let mean = 0, variance = 0, probInterval = 0;
+
+            if (activeDist === "normal") {
+                mean = distState.mu;
+                variance = distState.sigma * distState.sigma;
+                probInterval = normalCDF(hi, distState.mu, distState.sigma) - normalCDF(lo, distState.mu, distState.sigma);
+            } else if (activeDist === "binomial") {
+                mean = distState.n * distState.p;
+                variance = distState.n * distState.p * (1 - distState.p);
+                for (let k = Math.ceil(lo); k <= Math.floor(hi); k++) {
+                    probInterval += binomPMF(k, distState.n, distState.p);
+                }
+            } else if (activeDist === "poisson") {
+                mean = distState.lambda;
+                variance = distState.lambda;
+                for (let k = Math.ceil(lo); k <= Math.floor(hi); k++) {
+                    probInterval += poissonPMF(k, distState.lambda);
+                }
+            } else if (activeDist === "exponential") {
+                mean = 1 / distState.lambda;
+                variance = 1 / (distState.lambda * distState.lambda);
+                const cdf = (x) => x <= 0 ? 0 : 1 - Math.exp(-distState.lambda * x);
+                probInterval = cdf(hi) - cdf(lo);
+            }
+
+            document.getElementById("distProb").textContent = `${(Math.max(0, Math.min(1, probInterval)) * 100).toFixed(2)}%`;
+            document.getElementById("distMean").textContent = mean.toFixed(2);
+            document.getElementById("distVar").textContent = variance.toFixed(2);
+            document.getElementById("distStd").textContent = Math.sqrt(variance).toFixed(2);
+
+            // Wyznaczenie maksymalnej wartości Y
+            let yMax = 1.05;
+            if (activeDistMode === "pdf") {
+                if (activeDist === "normal") {
+                    yMax = normalPDF(distState.mu, distState.mu, distState.sigma) * 1.18;
+                } else if (activeDist === "exponential") {
+                    yMax = distState.lambda * 1.15;
+                } else if (activeDist === "binomial") {
+                    let m = 0;
+                    for (let k = 0; k <= distState.n; k++) m = Math.max(m, binomPMF(k, distState.n, distState.p));
+                    yMax = m * 1.18;
+                } else if (activeDist === "poisson") {
+                    let m = 0;
+                    for (let k = 0; k <= xMax; k++) m = Math.max(m, poissonPMF(k, distState.lambda));
+                    yMax = m * 1.18;
+                }
+                yMax = Math.max(yMax, 0.05);
+            }
+
+            const toX = (x) => padL + ((x - xMin) / Math.max(1e-6, xMax - xMin)) * pw;
+            const toY = (y) => h - padB - (y / yMax) * ph;
+
+            // Siatka pozioma i etykiety Y
+            ctx.font = "11px -apple-system, sans-serif";
+            ctx.fillStyle = c.muted;
+            ctx.strokeStyle = c.grid;
+            ctx.lineWidth = 1;
+            const yTicks = 4;
+            for (let i = 0; i <= yTicks; i++) {
+                const yv = (yMax * i) / yTicks;
+                const cy = toY(yv);
+                ctx.beginPath();
+                ctx.moveTo(padL, cy);
+                ctx.lineTo(w - padR, cy);
+                ctx.stroke();
+                ctx.textAlign = "right";
+                ctx.fillText(yv.toFixed(2), padL - 7, cy + 4);
+            }
+
+            // Etykiety X
+            const xTicks = cfg.discrete ? Math.min(10, xMax) : 8;
+            for (let i = 0; i <= xTicks; i++) {
+                const xv = xMin + ((xMax - xMin) * i) / xTicks;
+                const cx = toX(xv);
+                ctx.beginPath();
+                ctx.moveTo(cx, padT);
+                ctx.lineTo(cx, h - padB);
+                ctx.stroke();
+                ctx.textAlign = "center";
+                ctx.fillText(cfg.discrete ? Math.round(xv) : xv.toFixed(1), cx, h - padB + 17);
+            }
+
+            // Rysowanie wykresu
+            if (!cfg.discrete) {
+                const fn = (x) => {
+                    if (activeDist === "normal") {
+                        return activeDistMode === "pdf" ? normalPDF(x, distState.mu, distState.sigma) : normalCDF(x, distState.mu, distState.sigma);
+                    }
+                    if (x < 0) return 0;
+                    return activeDistMode === "pdf" ? distState.lambda * Math.exp(-distState.lambda * x) : 1 - Math.exp(-distState.lambda * x);
+                };
+
+                // Zakreskowane pole P(a <= X <= b)
+                const cLo = Math.max(xMin, lo);
+                const cHi = Math.min(xMax, hi);
+                if (cHi > cLo) {
+                    const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+                    grad.addColorStop(0, "rgba(56, 189, 248, 0.48)");
+                    grad.addColorStop(1, "rgba(168, 85, 247, 0.12)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(toX(cLo), toY(0));
+                    const steps = 140;
+                    for (let i = 0; i <= steps; i++) {
+                        const xv = cLo + ((cHi - cLo) * i) / steps;
+                        ctx.lineTo(toX(xv), toY(fn(xv)));
+                    }
+                    ctx.lineTo(toX(cHi), toY(0));
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Krzywa główna
+                ctx.strokeStyle = c.accent;
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                const samples = 240;
+                for (let i = 0; i <= samples; i++) {
+                    const xv = xMin + ((xMax - xMin) * i) / samples;
+                    const cx = toX(xv);
+                    const cy = toY(fn(xv));
+                    if (i === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+            } else {
+                const count = xMax - xMin + 1;
+                const barW = Math.max(4, Math.min(28, (pw / count) * 0.68));
+                let cum = 0;
+
+                for (let k = xMin; k <= xMax; k++) {
+                    const pmf = activeDist === "binomial" ? binomPMF(k, distState.n, distState.p) : poissonPMF(k, distState.lambda);
+                    cum += pmf;
+                    const val = activeDistMode === "pdf" ? pmf : cum;
+                    const cx = toX(k);
+                    const cy = toY(val);
+                    const inRange = k >= Math.ceil(lo) && k <= Math.floor(hi);
+
+                    ctx.fillStyle = inRange ? c.accent : (c.isLight ? "rgba(100,116,139,0.28)" : "rgba(148,163,184,0.28)");
+                    ctx.beginPath();
+                    ctx.roundRect(cx - barW / 2, cy, barW, Math.max(0, toY(0) - cy), [4, 4, 0, 0]);
+                    ctx.fill();
+                }
+            }
+
+            // Pionowa linia średniej E[X]
+            if (mean >= xMin && mean <= xMax) {
+                const mx = toX(mean);
+                ctx.save();
+                ctx.strokeStyle = c.warning;
+                ctx.lineWidth = 1.6;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(mx, padT);
+                ctx.lineTo(mx, h - padB);
+                ctx.stroke();
+                ctx.fillStyle = c.warning;
+                ctx.font = "bold 11px -apple-system, sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText(`E[X]=${mean.toFixed(1)}`, Math.min(w - 78, mx + 5), padT + 12);
+                ctx.restore();
+            }
+
+            // Osie układu
+            ctx.strokeStyle = c.axis;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, h - padB);
+            ctx.lineTo(w - padR, h - padB);
+            ctx.stroke();
+        }
+
+        document.querySelectorAll("#distTabs .tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#distTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeDist = btn.dataset.dist;
+                renderDistSliders();
+            });
+        });
+
+        document.querySelectorAll("#distModeTabs .tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#distModeTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeDistMode = btn.dataset.mode;
+                drawDist();
+            });
+        });
+
+        boundAEl.addEventListener("input", drawDist);
+        boundBEl.addEventListener("input", drawDist);
+
+        /* =========================================================
+           MODUŁ 2: ANIMOWANA DESKA GALTONA (CTG)
+           ========================================================= */
+        const galtonCanvas = document.getElementById("galtonCanvas");
+        const galtonRowsEl = document.getElementById("galtonRows");
+        const galtonPEl = document.getElementById("galtonP");
+        const galtonSpeedEl = document.getElementById("galtonSpeed");
+        const galtonShowNormal = document.getElementById("galtonShowNormal");
+        const galtonShowBinom = document.getElementById("galtonShowBinom");
+        const galtonToggleBtn = document.getElementById("galtonToggleBtn");
+        const galtonResetBtn = document.getElementById("galtonResetBtn");
+        const galtonBurstBtn = document.getElementById("galtonBurstBtn");
+
+        let galtonRunning = false;
+        let galtonRows = 12;
+        let galtonP = 0.5;
+        let galtonBins = [];
+        let galtonBalls = [];
+        let galtonTotal = 0;
+        let galtonSpawnAcc = 0;
+        let galtonAnimId = null;
+
+        function resetGalton() {
+            galtonRows = parseInt(galtonRowsEl.value, 10);
+            galtonP = parseFloat(galtonPEl.value);
+            document.getElementById("galtonRowsVal").textContent = galtonRows;
+            document.getElementById("galtonPVal").textContent = galtonP.toFixed(2);
+            document.getElementById("galtonSpeedVal").textContent = galtonSpeedEl.value;
+
+            galtonBins = new Array(galtonRows + 1).fill(0);
+            galtonBalls = [];
+            galtonTotal = 0;
+            updateGaltonStats();
+            drawGalton();
+        }
+
+        function spawnGaltonBall() {
+            const path = [0];
+            let pos = 0;
+            for (let r = 0; r < galtonRows; r++) {
+                pos += Math.random() < galtonP ? 1 : 0;
+                path.push(pos);
+            }
+            galtonBalls.push({
+                path,
+                progress: 0, // od 0 do galtonRows + 1
+                finalBin: pos
+            });
+        }
+
+        function updateGaltonStats() {
+            const theoMean = galtonRows * galtonP;
+            const theoStd = Math.sqrt(galtonRows * galtonP * (1 - galtonP));
+            document.getElementById("galtonCount").textContent = galtonTotal.toLocaleString("pl-PL");
+
+            if (galtonTotal === 0) {
+                document.getElementById("galtonMean").textContent = `— / ${theoMean.toFixed(2)}`;
+                document.getElementById("galtonStd").textContent = `— / ${theoStd.toFixed(2)}`;
+                return;
+            }
+
+            let sum = 0;
+            for (let k = 0; k <= galtonRows; k++) sum += k * galtonBins[k];
+            const empMean = sum / galtonTotal;
+            let sq = 0;
+            for (let k = 0; k <= galtonRows; k++) sq += galtonBins[k] * (k - empMean) * (k - empMean);
+            const empStd = Math.sqrt(sq / galtonTotal);
+
+            document.getElementById("galtonMean").textContent = `${empMean.toFixed(2)} / ${theoMean.toFixed(2)}`;
+            document.getElementById("galtonStd").textContent = `${empStd.toFixed(2)} / ${theoStd.toFixed(2)}`;
+        }
+
+        function drawGalton() {
+            const { ctx, w, h } = setupHiDPI(galtonCanvas);
+            const c = getThemeColors();
+            ctx.clearRect(0, 0, w, h);
+
+            const binsCount = galtonRows + 1;
+            const padX = Math.max(24, w * 0.08);
+            const pegSpacingX = (w - padX * 2) / binsCount;
+            const topY = 26;
+            const pegAreaH = h * 0.50;
+            const rowStepY = pegAreaH / galtonRows;
+            const histTopY = topY + pegAreaH + 16;
+            const histBottomY = h - 24;
+            const histH = histBottomY - histTopY;
+            const centerX = w / 2;
+
+            // Kołki
+            ctx.fillStyle = c.isLight ? "rgba(71, 85, 105, 0.5)" : "rgba(148, 163, 184, 0.55)";
+            for (let r = 0; r < galtonRows; r++) {
+                const y = topY + (r + 1) * rowStepY;
+                for (let j = 0; j <= r; j++) {
+                    const x = centerX + (j - r / 2) * pegSpacingX;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Podziałki koszyków
+            ctx.strokeStyle = c.grid;
+            ctx.lineWidth = 1;
+            for (let k = 0; k <= binsCount; k++) {
+                const bx = centerX + (k - binsCount / 2) * pegSpacingX;
+                ctx.beginPath();
+                ctx.moveTo(bx, histTopY);
+                ctx.lineTo(bx, histBottomY);
+                ctx.stroke();
+            }
+
+            // Histogram empiryczny
+            const maxBin = Math.max(1, ...galtonBins);
+            let maxTheoProb = 0;
+            for (let k = 0; k <= galtonRows; k++) {
+                maxTheoProb = Math.max(maxTheoProb, binomPMF(k, galtonRows, galtonP));
+            }
+            const refMaxCount = galtonTotal > 0 ? Math.max(maxBin, galtonTotal * maxTheoProb * 1.05) : 1;
+
+            const barW = Math.max(4, pegSpacingX * 0.72);
+            for (let k = 0; k <= galtonRows; k++) {
+                const cx = centerX + (k - galtonRows / 2) * pegSpacingX;
+                const bh = galtonTotal > 0 ? (galtonBins[k] / refMaxCount) * (histH - 8) : 0;
+
+                if (bh > 0) {
+                    const grad = ctx.createLinearGradient(0, histBottomY - bh, 0, histBottomY);
+                    grad.addColorStop(0, c.accent);
+                    grad.addColorStop(1, c.accent2);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - barW / 2, histBottomY - bh, barW, bh, [4, 4, 0, 0]);
+                    ctx.fill();
+                }
+
+                // Etykieta numeru koszyka
+                if (galtonRows <= 12 || k % 2 === 0) {
+                    ctx.fillStyle = c.muted;
+                    ctx.font = "10px -apple-system, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(String(k), cx, histBottomY + 14);
+                }
+            }
+
+            // Teoretyczne punkty Bin(n, p)
+            if (galtonShowBinom.checked) {
+                const scaleFactor = galtonTotal > 0 ? galtonTotal / refMaxCount : (1 / (maxTheoProb * 1.1));
+                ctx.fillStyle = c.warning;
+                for (let k = 0; k <= galtonRows; k++) {
+                    const prob = binomPMF(k, galtonRows, galtonP);
+                    const cx = centerX + (k - galtonRows / 2) * pegSpacingX;
+                    const cy = histBottomY - prob * scaleFactor * (histH - 8);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Krzywa Gaussa (aproksymacja CTG)
+            if (galtonShowNormal.checked) {
+                const mu = galtonRows * galtonP;
+                const sigma = Math.sqrt(galtonRows * galtonP * (1 - galtonP));
+                const scaleFactor = galtonTotal > 0 ? galtonTotal / refMaxCount : (1 / (maxTheoProb * 1.1));
+                ctx.strokeStyle = c.success;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                const steps = 120;
+                for (let i = 0; i <= steps; i++) {
+                    const xVal = -0.5 + ((galtonRows + 1) * i) / steps;
+                    const cx = centerX + (xVal - galtonRows / 2) * pegSpacingX;
+                    const dens = normalPDF(xVal, mu, sigma);
+                    const cy = histBottomY - dens * scaleFactor * (histH - 8);
+                    if (i === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+            }
+
+            // Spadające kulki
+            for (const b of galtonBalls) {
+                const rIdx = Math.min(galtonRows - 1, Math.floor(b.progress));
+                const frac = b.progress - rIdx;
+
+                let x, y;
+                if (b.progress < galtonRows) {
+                    const startPos = b.path[rIdx];
+                    const nextPos = b.path[rIdx + 1];
+                    const x0 = centerX + (startPos - rIdx / 2) * pegSpacingX;
+                    const x1 = centerX + (nextPos - (rIdx + 1) / 2) * pegSpacingX;
+                    const y0 = topY + rIdx * rowStepY;
+                    const y1 = topY + (rIdx + 1) * rowStepY;
+                    x = x0 + (x1 - x0) * frac;
+                    // Delikatny łuk odbicia od kołka
+                    const bounce = Math.sin(frac * Math.PI) * 5;
+                    y = y0 + (y1 - y0) * frac - bounce;
+                } else {
+                    const dropFrac = Math.min(1, b.progress - galtonRows);
+                    x = centerX + (b.finalBin - galtonRows / 2) * pegSpacingX;
+                    y = topY + galtonRows * rowStepY + dropFrac * (histTopY - (topY + galtonRows * rowStepY) + 12);
+                }
+
+                ctx.fillStyle = "#f59e0b";
+                ctx.beginPath();
+                ctx.arc(x, y, 4.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function stepGalton() {
+            if (!galtonRunning) return;
+            const speed = parseInt(galtonSpeedEl.value, 10);
+            galtonSpawnAcc += speed * 0.14;
+            while (galtonSpawnAcc >= 1) {
+                galtonSpawnAcc -= 1;
+                if (galtonBalls.length < 180) spawnGaltonBall();
+            }
+
+            const delta = 0.09 + speed * 0.025;
+            for (let i = galtonBalls.length - 1; i >= 0; i--) {
+                galtonBalls[i].progress += delta;
+                if (galtonBalls[i].progress >= galtonRows + 1) {
+                    galtonBins[galtonBalls[i].finalBin]++;
+                    galtonTotal++;
+                    galtonBalls.splice(i, 1);
+                }
+            }
+
+            updateGaltonStats();
+            drawGalton();
+            galtonAnimId = requestAnimationFrame(stepGalton);
+        }
+
+        galtonToggleBtn.addEventListener("click", () => {
+            galtonRunning = !galtonRunning;
+            galtonToggleBtn.textContent = galtonRunning ? "Pauza" : "Start";
+            if (galtonRunning) {
+                galtonAnimId = requestAnimationFrame(stepGalton);
+            } else if (galtonAnimId) {
+                cancelAnimationFrame(galtonAnimId);
+            }
+        });
+
+        galtonResetBtn.addEventListener("click", () => {
+            galtonRunning = false;
+            galtonToggleBtn.textContent = "Start";
+            if (galtonAnimId) cancelAnimationFrame(galtonAnimId);
+            resetGalton();
+        });
+
+        galtonBurstBtn.addEventListener("click", () => {
+            for (let i = 0; i < 200; i++) {
+                let pos = 0;
+                for (let r = 0; r < galtonRows; r++) {
+                    if (Math.random() < galtonP) pos++;
+                }
+                galtonBins[pos]++;
+                galtonTotal++;
+            }
+            updateGaltonStats();
+            drawGalton();
+        });
+
+        [galtonRowsEl, galtonPEl].forEach((el) => {
+            el.addEventListener("input", () => {
+                resetGalton();
+            });
+        });
+
+        galtonSpeedEl.addEventListener("input", () => {
+            document.getElementById("galtonSpeedVal").textContent = galtonSpeedEl.value;
+        });
+
+        [galtonShowNormal, galtonShowBinom].forEach((el) => {
+            el.addEventListener("change", drawGalton);
+        });
+
+        /* =========================================================
+           MODUŁ 3: TWIERDZENIE BAYESA (SIATKA 1000 OSÓB)
+           ========================================================= */
+        const bayesWaffle = document.getElementById("bayesWaffle");
+        const bayesPrevEl = document.getElementById("bayesPrev");
+        const bayesSensEl = document.getElementById("bayesSens");
+        const bayesSpecEl = document.getElementById("bayesSpec");
+        const waffleCells = [];
+
+        for (let i = 0; i < 1000; i++) {
+            const cell = document.createElement("div");
+            cell.className = "waffle-cell cell-tn";
+            bayesWaffle.appendChild(cell);
+            waffleCells.push(cell);
+        }
+
+        function updateBayes() {
+            const prev = parseFloat(bayesPrevEl.value) / 100;
+            const sens = parseFloat(bayesSensEl.value) / 100;
+            const spec = parseFloat(bayesSpecEl.value) / 100;
+
+            document.getElementById("bayesPrevVal").textContent = `${(prev * 100).toFixed(1)}%`;
+            document.getElementById("bayesSensVal").textContent = `${(sens * 100).toFixed(1)}%`;
+            document.getElementById("bayesSpecVal").textContent = `${(spec * 100).toFixed(1)}%`;
+
+            const pTP = prev * sens;
+            const pFN = prev * (1 - sens);
+            const pFP = (1 - prev) * (1 - spec);
+            const posterior = pTP / Math.max(1e-12, pTP + pFP);
+
+            const nTP = Math.round(pTP * 1000);
+            const nFN = Math.round(pFN * 1000);
+            const nFP = Math.round(pFP * 1000);
+            const nTN = Math.max(0, 1000 - nTP - nFN - nFP);
+
+            document.getElementById("cntTP").textContent = nTP;
+            document.getElementById("cntFP").textContent = nFP;
+            document.getElementById("cntFN").textContent = nFN;
+            document.getElementById("cntTN").textContent = nTN;
+
+            const pctPost = posterior * 100;
+            document.getElementById("bayesPostVal").textContent = `${pctPost.toFixed(2)}%`;
+            document.getElementById("bayesPostFill").style.width = `${pctPost}%`;
+
+            const totalPos = nTP + nFP;
+            document.getElementById("bayesSummary").textContent =
+                `Wśród 1000 osób test daje wynik dodatni u ok. ${totalPos} osób, ale tylko ${nTP} z nich faktycznie spełnia warunek C (pozostałe ${nFP} to fałszywe alarmy).`;
+
+            for (let i = 0; i < 1000; i++) {
+                let cls = "waffle-cell cell-tn";
+                if (i < nTP) cls = "waffle-cell cell-tp";
+                else if (i < nTP + nFP) cls = "waffle-cell cell-fp";
+                else if (i < nTP + nFP + nFN) cls = "waffle-cell cell-fn";
+                if (waffleCells[i].className !== cls) {
+                    waffleCells[i].className = cls;
+                }
+            }
+        }
+
+        [bayesPrevEl, bayesSensEl, bayesSpecEl].forEach((el) => {
+            el.addEventListener("input", updateBayes);
+        });
+
+        document.querySelectorAll("[data-bayes-preset]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const preset = btn.dataset.bayesPreset;
+                if (preset === "rare") {
+                    bayesPrevEl.value = 1;
+                    bayesSensEl.value = 95;
+                    bayesSpecEl.value = 95;
+                } else if (preset === "screen") {
+                    bayesPrevEl.value = 10;
+                    bayesSensEl.value = 92;
+                    bayesSpecEl.value = 90;
+                } else if (preset === "spam") {
+                    bayesPrevEl.value = 35;
+                    bayesSensEl.value = 96;
+                    bayesSpecEl.value = 98;
+                }
+                updateBayes();
+            });
+        });
+
+        /* =========================================================
+           MODUŁ 4: PRAWO WIELKICH LICZB I MONTE CARLO (ESTYMACJA PI)
+           ========================================================= */
+        const mcSquareCanvas = document.getElementById("mcSquareCanvas");
+        const mcLineCanvas = document.getElementById("mcLineCanvas");
+        const mcRateEl = document.getElementById("mcRate");
+        const mcToggleBtn = document.getElementById("mcToggleBtn");
+        const mcResetBtn = document.getElementById("mcResetBtn");
+        const mcBurstBtn = document.getElementById("mcBurstBtn");
+
+        let mcRunning = false;
+        let mcAnimId = null;
+        let mcTotal = 0;
+        let mcInside = 0;
+        let mcSamples = []; // max 6000 widocznych punktów dla wydajności
+        let mcHistory = []; // historia zbieżności
+
+        function addMCPoints(count) {
+            for (let i = 0; i < count; i++) {
+                const x = Math.random();
+                const y = Math.random();
+                const inside = x * x + y * y <= 1;
+                mcTotal++;
+                if (inside) mcInside++;
+
+                if (mcSamples.length < 6000) {
+                    mcSamples.push({ x, y, inside });
+                } else if (Math.random() < 0.08) {
+                    mcSamples[Math.floor(Math.random() * mcSamples.length)] = { x, y, inside };
+                }
+
+                const stepRecord = mcTotal < 200 ? 2 : mcTotal < 2000 ? 15 : 60;
+                if (mcTotal % stepRecord === 0 || mcTotal === 1) {
+                    mcHistory.push({ n: mcTotal, est: (4 * mcInside) / mcTotal });
+                    if (mcHistory.length > 450) {
+                        mcHistory = mcHistory.filter((_, idx) => idx % 2 === 0 || idx === mcHistory.length - 1);
+                    }
+                }
+            }
+            updateMCStats();
+            drawMCAll();
+        }
+
+        function updateMCStats() {
+            document.getElementById("mcTotal").textContent = mcTotal.toLocaleString("pl-PL");
+            document.getElementById("mcInside").textContent = mcInside.toLocaleString("pl-PL");
+            if (mcTotal === 0) {
+                document.getElementById("mcPi").textContent = "—";
+                document.getElementById("mcErr").textContent = "—";
+                return;
+            }
+            const est = (4 * mcInside) / mcTotal;
+            document.getElementById("mcPi").textContent = est.toFixed(5);
+            document.getElementById("mcErr").textContent = Math.abs(est - Math.PI).toFixed(5);
+        }
+
+        function drawMCSquare() {
+            const { ctx, w, h } = setupHiDPI(mcSquareCanvas);
+            const c = getThemeColors();
+            ctx.clearRect(0, 0, w, h);
+
+            const size = Math.min(w, h) - 32;
+            const ox = (w - size) / 2;
+            const oy = (h - size) / 2;
+
+            // Tło ćwiartki koła
+            ctx.fillStyle = "rgba(34, 197, 94, 0.09)";
+            ctx.beginPath();
+            ctx.moveTo(ox, oy + size);
+            ctx.arc(ox, oy + size, size, -Math.PI / 2, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Punkty losowe
+            for (const pt of mcSamples) {
+                const px = ox + pt.x * size;
+                const py = oy + (1 - pt.y) * size;
+                ctx.fillStyle = pt.inside ? c.success : c.accent2;
+                ctx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4);
+            }
+
+            // Ramka kwadratu i łuk okręgu
+            ctx.strokeStyle = c.axis;
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(ox, oy, size, size);
+
+            ctx.strokeStyle = c.success;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(ox, oy + size, size, -Math.PI / 2, 0);
+            ctx.stroke();
+        }
+
+        function drawMCLine() {
+            const { ctx, w, h } = setupHiDPI(mcLineCanvas);
+            const c = getThemeColors();
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 44, padR = 18, padT = 22, padB = 34;
+            const pw = w - padL - padR;
+            const ph = h - padT - padB;
+            const yMin = 2.4, yMax = 3.9;
+            const toY = (v) => h - padB - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
+
+            // Siatka
+            ctx.strokeStyle = c.grid;
+            ctx.fillStyle = c.muted;
+            ctx.font = "11px -apple-system, sans-serif";
+            ctx.lineWidth = 1;
+            [2.5, 2.8, 3.14, 3.5, 3.8].forEach((yv) => {
+                const cy = toY(yv);
+                ctx.beginPath();
+                ctx.moveTo(padL, cy);
+                ctx.lineTo(w - padR, cy);
+                ctx.stroke();
+                ctx.textAlign = "right";
+                ctx.fillText(yv.toFixed(2), padL - 6, cy + 4);
+            });
+
+            // Linia odniesienia y = pi
+            const piY = toY(Math.PI);
+            ctx.save();
+            ctx.strokeStyle = c.warning;
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(padL, piY);
+            ctx.lineTo(w - padR, piY);
+            ctx.stroke();
+            ctx.fillStyle = c.warning;
+            ctx.textAlign = "right";
+            ctx.font = "bold 11px -apple-system, sans-serif";
+            ctx.fillText("π ≈ 3.14159", w - padR - 4, piY - 6);
+            ctx.restore();
+
+            // Krzywa zbieżności estymatora
+            if (mcHistory.length >= 2) {
+                const maxN = mcHistory[mcHistory.length - 1].n;
+                ctx.strokeStyle = c.accent;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                mcHistory.forEach((pt, idx) => {
+                    const cx = padL + (pt.n / Math.max(1, maxN)) * pw;
+                    const cy = toY(pt.est);
+                    if (idx === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = c.muted;
+                ctx.textAlign = "center";
+                ctx.font = "13px -apple-system, sans-serif";
+                ctx.fillText("Kliknij Start lub +2 000 punktów, aby obserwować zbieżność", padL + pw / 2, padT + ph / 2);
+            }
+
+            // Osie
+            ctx.strokeStyle = c.axis;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, h - padB);
+            ctx.lineTo(w - padR, h - padB);
+            ctx.stroke();
+
+            ctx.fillStyle = c.muted;
+            ctx.textAlign = "center";
+            ctx.font = "11px -apple-system, sans-serif";
+            ctx.fillText("Liczba prób n (zbieżność według PWL)", padL + pw / 2, h - 10);
+        }
+
+        function drawMCAll() {
+            drawMCSquare();
+            drawMCLine();
+        }
+
+        function stepMC() {
+            if (!mcRunning) return;
+            addMCPoints(parseInt(mcRateEl.value, 10));
+            mcAnimId = requestAnimationFrame(stepMC);
+        }
+
+        mcRateEl.addEventListener("input", () => {
+            document.getElementById("mcRateVal").textContent = mcRateEl.value;
+        });
+
+        mcToggleBtn.addEventListener("click", () => {
+            mcRunning = !mcRunning;
+            mcToggleBtn.textContent = mcRunning ? "Pauza" : "Start";
+            if (mcRunning) {
+                mcAnimId = requestAnimationFrame(stepMC);
+            } else if (mcAnimId) {
+                cancelAnimationFrame(mcAnimId);
+            }
+        });
+
+        mcResetBtn.addEventListener("click", () => {
+            mcRunning = false;
+            mcToggleBtn.textContent = "Start";
+            if (mcAnimId) cancelAnimationFrame(mcAnimId);
+            mcTotal = 0;
+            mcInside = 0;
+            mcSamples = [];
+            mcHistory = [];
+            updateMCStats();
+            drawMCAll();
+        });
+
+        mcBurstBtn.addEventListener("click", () => addMCPoints(2000));
+
+        /* =========================================================
+           SEKCJA 6: INTERAKTYWNE PARADOKSY (MINI-QUIZ)
+           ========================================================= */
+        document.querySelectorAll(".quiz-card").forEach((card) => {
+            const opts = card.querySelectorAll(".quiz-opt");
+            const fb = card.querySelector(".quiz-feedback");
+            opts.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    opts.forEach((b) => {
+                        b.classList.remove("correct", "wrong");
+                        if (b.dataset.ok === "true") b.classList.add("correct");
+                    });
+                    if (btn.dataset.ok !== "true") {
+                        btn.classList.add("wrong");
+                    }
+                    fb.classList.add("show");
+                });
+            });
+        });
+
+        /* =========================================================
+           INICJALIZACJA I RESPONSYWNE PRZERYSOWYWANIE
+           ========================================================= */
+        renderDistSliders();
+        resetGalton();
+        updateBayes();
+        drawMCAll();
+
+        // Delikatny rozruch początkowy na Desce Galtona i Monte Carlo dla wrażenia „żywej” strony
+        addMCPoints(350);
+
+        let resizeTimer = null;
+        window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(redrawAllStatic, 100);
+        });
+    </script>
+</body>
+</html>
